@@ -4,7 +4,7 @@ import {baptismModels} from '../../lib/baptism-models';
 import '../components/baptism-invitation.css';
 import {ArrowLeft,ArrowRight,Eye,X,Undo2,Redo2,Check,Heart,CalendarDays,MapPin,Type,Mail,Send} from 'lucide-react';
 import {block,kinds,labels,palettes,template,sanitizeStudio,studioFonts,type Block,type StudioDocument,type RsvpQuestion,type Kind} from '../../lib/invitation-studio';
-import {demoUrl,defaultMedia,demoMedia,mediaCategories,mediaCategory,isStockPhoto,type DemoMediaKey} from '../../lib/studio-demo-media';
+import {demoUrl,demoMedia,mediaCategories,mediaCategory,isStockPhoto,type DemoMediaKey} from '../../lib/studio-demo-media';
 
 import {supabase} from '../../lib/supabase';
 import type {OnlinePhoto} from '../../lib/online-invitation-photos';
@@ -16,6 +16,7 @@ import OnlinePhotoPicker from './OnlinePhotoPicker';
 import InvitationFonts from '../components/InvitationFonts';
 import InvitationPreviewDialog from '../components/InvitationPreviewDialog';
 import {templatePreview} from '../../lib/invitation-template-preview';
+import catalogStyles from './invitation-catalog.module.css';
 import {type StudioContext} from '../components/InvitationRenderer';
 const modelGroups = [
  {label:'Recomandate', indexes:[0,1,2,4,6,15]},
@@ -31,14 +32,6 @@ const modelDescriptions = [
  'Picnic în grădină','Tipografie îndrăzneață','Apus retro','Pastel jucăuș','Festiv și optimist',
 ];
 
-function ModelCover({src,color,background,font,name,date,baptism=false}:{src:string;color:string;background:string;font?:string;name:string;date:string;baptism?:boolean}){
- const [loaded,setLoaded]=useState(false);
- return <div className={'guided-model-cover model-cover-loading'+(loaded?' is-ready':'')+(baptism?' baptism-model-cover':'')} style={{background,color}}>
-  <img src={src} alt="" loading="lazy" decoding="async" onLoad={()=>setLoaded(true)} style={{opacity:loaded?1:0}}/>
-  <div className="model-cover-tint" style={{background:background+'99'}}/>
-  <div className="model-cover-copy" style={{opacity:1}}><span>{baptism?'INVITAȚIE DE BOTEZ':'INVITAȚIE DIGITALĂ'}</span><h3 style={{fontFamily:font}}>{name}</h3><p>{date}</p></div>
- </div>
-}
 export default function InvitationStudio({initial,publishedInitial,context,writable,onPublish,onSaveDraft,onUploadPhoto,onClose}:{initial?:StudioDocument;publishedInitial?:boolean;context:StudioContext;writable:boolean;onPublish:(d:StudioDocument)=>void;onSaveDraft:(d:StudioDocument)=>void;onUploadPhoto:(f:File)=>Promise<string|undefined>;onClose:()=>void}){
  const {data: eventData}=useStore();const wedding=eventData.wedding;
  const [uploading,setUploading]=useState(false);
@@ -57,16 +50,24 @@ export default function InvitationStudio({initial,publishedInitial,context,writa
  const choose=(i:number)=>{if((dirty||initial)&&!window.confirm('Înlocuiești designul curent?'))return;const next=curatedTemplate(i);change(next);setSelected(next.blocks[0].id);setCompleted([0]);setStep(1);saveProgress(next,1,[0])};
  const renderModel=(i:number)=>{
   const model=baptism?baptismModels[i]:undefined;
-  const [name,background,color]=model?[model.name,model.paper,model.ink]:palettes[i];
-  const cover=template(i,baptism).blocks[0];
-  return <article key={name}>
-   <ModelCover key={baptism?'baptism':'wedding'} src={demoUrl(defaultMedia(i,'cover',baptism)[0])} color={color} background={background} font={cover.headingFont} name={context.eventName} date={context.date} baptism={baptism}/>
-   <h3>{name}</h3><p className="guided-model-description">{model?.description??modelDescriptions[i]}</p>
-   <button type="button" className="button" aria-label={'Alege modelul '+name} disabled={!writable||uploading} onClick={()=>choose(i)}>Alege modelul</button>
-   <button type="button" aria-label={'Previzualizează modelul '+name} disabled={uploading} onClick={()=>setPreview(templatePreview(i,baptism))}>Previzualizează</button>
+  const name=model?.name??palettes[i][0];
+  const type=baptism?'baptism':'wedding';
+  return <article key={name} className={catalogStyles.card}>
+   <figure className={catalogStyles.devices}>
+    <img src={'/invitation-catalog/'+type+'-'+i+'.webp'} width={880} height={570} loading="lazy" decoding="async" alt={name+' · '+(baptism?'Botezul lui Luca':'Irina și Matei')+' afișat pe desktop și pe telefon'}/>
+    <figcaption><span>Desktop</span><span>Telefon</span></figcaption>
+   </figure>
+   <div className={catalogStyles.body}>
+    <h3>{name}</h3>
+    <p className="guided-model-description">{model?.description??modelDescriptions[i]}</p>
+    <div className={catalogStyles.actions}>
+     <button type="button" className="button secondary" aria-label={'Alege modelul '+name} disabled={!writable||uploading} onClick={()=>choose(i)}>Alege modelul</button>
+     <button type="button" className="button" aria-label={'Previzualizează modelul '+name} disabled={uploading} onClick={()=>setPreview(templatePreview(i,baptism))}>Previzualizează</button>
+    </div>
+   </div>
   </article>
  };
- return <div className="studio-shell guided-studio wedly-luxury-dashboard" role="dialog" aria-modal="true" aria-label="Configurare invitație"><InvitationFonts names={[...studioFonts]}/><header className="studio-toolbar"><div className="studio-brand"><span className="eyebrow">WEDLY</span><strong>Invitația ta</strong></div><span className="studio-save-indicator" role="status">{dirty?"Modificări nesalvate":"Nicio modificare nesalvată"}</span><button className="button secondary" onClick={()=>setPreview({doc,context})}><Eye size={16}/> Previzualizează</button><button className="studio-icon-action" aria-label="Închide configuratorul" title="Închide" onClick={close}><X size={20}/></button><button disabled={!writable||!history.length||uploading} onClick={()=>{const previous=history[history.length-1];setFuture(f=>[doc,...f]);setDoc(previous);setHistory(h=>h.slice(0,-1));setSelected(previous.blocks[0].id);setDirty(true)}} aria-label="Anulează modificarea" title="Anulează modificarea"><Undo2 size={18}/></button><button disabled={!writable||!future.length||uploading} onClick={()=>{const next=future[0];setHistory(h=>[...h,doc]);setDoc(next);setFuture(f=>f.slice(1));setSelected(next.blocks[0].id);setDirty(true)}} aria-label="Refă modificarea" title="Refă modificarea"><Redo2 size={18}/></button><button className="button secondary" disabled={!writable||!dirty||uploading} onClick={()=>{saveProgress(doc,step,completed)}}>Salvează ciorna</button></header><div className="guided-body"><nav className="guided-nav">{steps.map((name,i)=>{const Icon=stepIcons[i];return <button key={name} disabled={uploading} aria-current={step===i?'step':undefined} onClick={()=>navigate(i)}><span className={"studio-step-icon"+(completed.includes(i)?" studio-step-done":"")} aria-label={completed.includes(i)?"Pas parcurs":undefined}>{completed.includes(i)?<Check size={19}/>:<Icon size={19}/>}</span><span className="studio-step-name">{name}</span>{step===i&&<span className="studio-step-current" aria-hidden="true">•</span>}</button>})}</nav><main className="guided-content" ref={contentRef}><div className="setup-intro studio-step-intro"><div><span className="eyebrow">PASUL {step+1} DIN {steps.length}</span><h2>{steps[step]}</h2><p>{stepDescriptions[step]}</p><progress value={step+1} max={steps.length} aria-label="Progres configurare"/></div></div>{step===5?<><section className="guided-card"><h3>{context.eventName}</h3><p>Verifică invitația înainte să o publici.</p><button onClick={()=>setPreview({doc,context})}>Previzualizează invitația</button></section></>:step===0?<>{!baptism&&<div className="row-controls" role="group" aria-label="Filtrează modelele de invitații" style={{flexWrap:'wrap',marginBottom:16}}>
+ return <div className="studio-shell guided-studio wedly-luxury-dashboard" role="dialog" aria-modal="true" aria-label="Configurare invitație"><InvitationFonts names={[...studioFonts]}/><header className="studio-toolbar"><div className="studio-brand"><span className="eyebrow">WEDLY</span><strong>Invitația ta</strong></div><span className="studio-save-indicator" role="status">{dirty?"Modificări nesalvate":"Nicio modificare nesalvată"}</span><button className="button secondary" onClick={()=>setPreview({doc,context})}><Eye size={16}/> Previzualizează</button><button className="studio-icon-action" aria-label="Închide configuratorul" title="Închide" onClick={close}><X size={20}/></button><button disabled={!writable||!history.length||uploading} onClick={()=>{const previous=history[history.length-1];setFuture(f=>[doc,...f]);setDoc(previous);setHistory(h=>h.slice(0,-1));setSelected(previous.blocks[0].id);setDirty(true)}} aria-label="Anulează modificarea" title="Anulează modificarea"><Undo2 size={18}/></button><button disabled={!writable||!future.length||uploading} onClick={()=>{const next=future[0];setHistory(h=>[...h,doc]);setDoc(next);setFuture(f=>f.slice(1));setSelected(next.blocks[0].id);setDirty(true)}} aria-label="Refă modificarea" title="Refă modificarea"><Redo2 size={18}/></button><button className="button secondary" disabled={!writable||!dirty||uploading} onClick={()=>{saveProgress(doc,step,completed)}}>Salvează ciorna</button></header><div className="guided-body"><nav className="guided-nav">{steps.map((name,i)=>{const Icon=stepIcons[i];return <button key={name} disabled={uploading} aria-current={step===i?'step':undefined} onClick={()=>navigate(i)}><span className={"studio-step-icon"+(completed.includes(i)?" studio-step-done":"")} aria-label={completed.includes(i)?"Pas parcurs":undefined}>{completed.includes(i)?<Check size={19}/>:<Icon size={19}/>}</span><span className="studio-step-name">{name}</span>{step===i&&<span className="studio-step-current" aria-hidden="true">•</span>}</button>})}</nav><main className="guided-content" ref={contentRef}><div className="setup-intro studio-step-intro"><div><span className="eyebrow">PASUL {step+1} DIN {steps.length}</span><h2>{steps[step]}</h2><p>{stepDescriptions[step]}</p><progress value={step+1} max={steps.length} aria-label="Progres configurare"/></div></div>{step===5?<><section className="guided-card"><h3>{context.eventName}</h3><p>Verifică invitația înainte să o publici.</p><button onClick={()=>setPreview({doc,context})}>Previzualizează invitația</button></section></>:step===0?<><p className={catalogStyles.note}>Imaginile arată același model pe desktop și telefon, cu date fictive. După alegere, invitația preia datele evenimentului tău.</p>{!baptism&&<div className="row-controls" role="group" aria-label="Filtrează modelele de invitații" style={{flexWrap:'wrap',marginBottom:16}}>
  {modelGroups.map((group,index)=><button key={group.label} type="button" className={'button'+(modelGroup===index?'':' secondary')} aria-pressed={modelGroup===index} onClick={()=>setModelGroup(index)}>{group.label}</button>)}
  </div>}
  {baptism?(['băieți','fetițe'] as const).map(group=><section key={group} className="baptism-model-group" aria-label={'Modele pentru '+group}>

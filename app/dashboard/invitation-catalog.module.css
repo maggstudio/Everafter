@@ -1,0 +1,37 @@
+.note {
+ margin: 0 0 1rem;
+ color: var(--lux-ink, inherit);
+}
+.devices {
+ margin: 0;
+ background: #ede8e3;
+ color: #463844;
+}
+.devices img {
+ display: block;
+ width: 100%;
+ height: auto;
+ aspect-ratio: 880 / 570;
+}
+.devices figcaption {
+ display: grid;
+ grid-template-columns: 69fr 31fr;
+ padding: 0 12px 12px;
+ text-align: center;
+ font-size: .78rem;
+ font-weight: 600;
+}
+.body {
+ padding: 14px clamp(12px, 2vw, 22px) 0;
+}
+.body h3 { margin: 0 0 6px; }
+.body p { margin: 0 0 14px; }
+.actions {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+}
+.card .actions button { margin: 0; }
+@media (max-width: 400px) {
+ .actions button { flex: 1 1 auto; }
+}
