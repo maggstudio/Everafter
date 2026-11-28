@@ -1,0 +1,28 @@
+.guided-model-cover.baptism-model-cover {
+ display: grid;
+ grid-template-rows: minmax(0, 1fr) auto;
+ height: auto;
+ min-height: 0;
+ text-align: center;
+}
+.baptism-model-cover > img {
+ position: static;
+ width: 100%;
+ height: clamp(130px, 22vw, 240px);
+ object-fit: contain;
+}
+.baptism-model-cover .model-cover-tint { display: none; }
+.baptism-model-cover .model-cover-copy { padding: 12px 16px 18px; }
+.baptism-model-cover .model-cover-copy h3 { color: inherit; }
+
+.studio-renderer .studio-hero-baptism { min-height: 0; }
+.studio-hero-baptism-illustrated .studio-hero-media { min-height: 0; }
+.studio-renderer .studio-hero-baptism-illustrated .studio-hero-media img { object-fit: contain; }
+.studio-renderer .studio-hero-baptism .studio-hero-content { padding: clamp(28px, 5vw, 72px) clamp(20px, 4vw, 52px); }
+.studio-hero-baptism .studio-hero-content::before { border-radius: 46% 46% 18px 18px / 24% 24% 18px 18px; }
+.studio-hero-baptism .studio-hero-cta { border-radius: 100px; }
+.studio-renderer .studio-hero-baptism-stack { grid-template-columns: minmax(0, 1fr); }
+.studio-hero-baptism-stack .studio-hero-media { aspect-ratio: 2.35; max-height: 430px; }
+@media (max-width: 720px) {
+ .studio-hero-baptism-illustrated .studio-hero-media { aspect-ratio: 1.5; }
+}
