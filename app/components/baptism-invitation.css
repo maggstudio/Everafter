@@ -16,44 +16,7 @@
 .baptism-model-cover .model-cover-copy { padding: 16px 16px 20px; }
 .baptism-model-cover .model-cover-copy h3 { color: inherit; }
 
-.studio-renderer .studio-hero-baptism { min-height: 0; }
-.studio-renderer .studio-hero-baptism-editorial .studio-hero-media img { object-fit: cover; }
-.studio-renderer .studio-hero-baptism .studio-hero-content {
- padding: clamp(30px, 6vw, 84px) clamp(20px, 4vw, 52px);
-}
-.studio-renderer .studio-hero-baptism .studio-hero-content::before { content: none; }
-.studio-hero-baptism .studio-hero-type { max-width: 58ch; }
-.studio-hero-baptism .studio-hero-eyebrow { letter-spacing: .29em; }
-.studio-hero-baptism .studio-hero-cta { border-radius: 2px; }
-.studio-renderer .studio-hero-baptism-stack { grid-template-columns: minmax(0, 1fr); }
-.studio-hero-baptism-stack .studio-hero-media { aspect-ratio: 2.1; max-height: 490px; }
-.studio-renderer .studio-hero-baptism.studio-hero-cinema .studio-hero-content {
- padding-top: clamp(295px, 57svh, 520px);
-}
-.studio-renderer .studio-hero-baptism.studio-hero-cinema .studio-hero-media::after {
- background: linear-gradient(180deg,#0b0d1000 20%,#0b0d1026 41%,#0b0d10b8 68%,#0b0d10fa 100%);
-}
-@media (max-width: 720px) {
- .studio-hero-baptism.studio-hero-cinema { --studio-photo-x: 70%; }
- .studio-hero-baptism-editorial .studio-hero-media { aspect-ratio: 4 / 3; }
-}
-
-
 .baptism-model-group { margin-block: 0 26px; }
 .baptism-model-group > h3 { font: 400 clamp(1.4rem, 3vw, 2rem) Georgia, serif; margin-block: 8px 16px; }
-.studio-collection-baptism-sailboat .studio-hero-baptism-editorial .studio-hero-media {
- width: min(100%, 620px);
- max-height: none;
- margin-inline: auto;
- aspect-ratio: 1;
-}
-.studio-collection-baptism-moon .studio-hero-baptism-editorial .studio-hero-content { grid-row: 1; }
-.studio-collection-baptism-moon .studio-hero-baptism-editorial .studio-hero-media {
- width: min(88%, 520px);
- margin: 0 auto clamp(28px, 5vw, 60px);
- aspect-ratio: 1;
-}
-@media (max-width: 720px) {
- .studio-collection-baptism-balloon .studio-hero-cinema,
- .studio-collection-baptism-fawn .studio-hero-cinema { --studio-photo-x: center; }
-}
+.studio-renderer .studio-hero-baptism-stack { grid-template-columns: minmax(0, 1fr); }
+.studio-hero-baptism-stack .studio-hero-media { aspect-ratio: 2.1; max-height: 490px; }

@@ -13,6 +13,8 @@ export function block(kind:Kind,id:string,bg='#fffaf0',color='#59432e'):Block{re
 const modernStyles=[{"accent":["#84204b","#fff2a8"],"font":"Montserrat","ornament":"heart","style":"pop"},{"accent":["#39236e","#e5d9ff"],"font":"Arial","ornament":"stars","style":"disco"},{"accent":["#34562b","#fff3a6"],"font":"DM Serif Display","ornament":"line","style":"lemon"},{"accent":["#244e80","#fff7e7"],"font":"Courier New","ornament":"line","style":"postcard"},{"accent":["#843c29","#ffe0cb"],"font":"Montserrat","ornament":"heart","style":"peach"},{"accent":["#34552c","#f9f4d8"],"font":"Georgia","ornament":"floral","style":"picnic"},{"accent":["#202020","#f7f5ef"],"font":"Arial","ornament":"none","style":"bold"},{"accent":["#7b3040","#ffd8a9"],"font":"DM Serif Display","ornament":"line","style":"sunset"},{"accent":["#553780","#ffe6ef"],"font":"Montserrat","ornament":"heart","style":"candy"},{"accent":["#15584f","#fff0ce"],"font":"Trebuchet MS","ornament":"stars","style":"confetti"}] as const;
 function baptismTemplate(index: number): StudioDocument {
  const model=baptismModel(index);
+ const wedding=template(model.weddingStyleIndex);
+ const cover=wedding.blocks[0];
  const copy: Partial<Record<Kind,{title:string;text:string}>>={
   cover:{title:'',text:'Vă invităm să sărbătorim botezul alături de noi.'},
   countdown:{title:'Până ne vedem la botez',text:''},
@@ -27,14 +29,14 @@ function baptismTemplate(index: number): StudioDocument {
   rsvp:{enabled:true,title:'Confirmă participarea',description:'Spune-ne dacă vii și câte persoane veți fi.',maxGuests:20,notes:true},
   blocks:model.sections.map((kind,position)=>{
    const photos=defaultMedia(index,kind,true);
-   const cinematic=kind==='cover'&&model.photoMode==='background';
+   const style=wedding.blocks.find(section=>section.kind===kind)||wedding.blocks.find(section=>section.kind==='text')||cover;
+   const cinematic=kind==='cover'&&style.photoMode==='background';
    return {
-    ...block(kind,kind+position,cinematic?'#151617':position%2?model.accent:model.paper,cinematic?'#fff':model.ink),
-    ...copy[kind],templateStyle:model.id,font:'Lora',headingFont:model.font,
-    layout:kind==='cover'?model.layout:'stack',
-    photoMode:kind==='cover'?model.photoMode:photos.length?'inline':'none',
-    headingSize:kind==='cover'?125:100, padding:kind==='cover'?64:48,
-    ornament:kind==='closing'?'line':'none',
+    ...style,kind,id:kind+position,
+    ...copy[kind],templateStyle:model.id,
+    background:cinematic?'#151617':position%2?model.accent:model.paper,
+    color:cinematic?'#fffaf0':model.ink,
+    photoMode:kind==='cover'?style.photoMode:photos.length?'inline':'none',
     demoPhotos:photos,originalDemoPhotos:photos,
    };
   }),

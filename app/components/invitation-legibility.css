@@ -1,0 +1,18 @@
+.studio-renderer .studio-hero.studio-hero-cinema .studio-hero-type {
+ background: rgba(18, 15, 20, .88);
+ color: #fff;
+ padding: clamp(18px, 4vw, 36px);
+ box-sizing: border-box;
+ border-radius: 10px;
+}
+.studio-renderer .studio-hero h1,
+.studio-renderer .studio-hero-message,
+.studio-renderer .studio-hero-scroll { color: inherit; opacity: 1; }
+.studio-renderer .studio-hero.studio-hero-cinema .studio-hero-scroll { color: #fff; }
+.studio-renderer .studio-hero.studio-theme-confetti .studio-hero-type,
+.studio-renderer .studio-hero.studio-theme-disco:not(.studio-hero-cinema) .studio-hero-type,
+.studio-renderer .studio-hero.studio-theme-sunset:not(.studio-hero-cinema) .studio-hero-type {
+ padding: clamp(12px, 3vw, 26px);
+ box-sizing: border-box;
+}
+.studio-renderer .studio-hero-type { min-width: 0; overflow-wrap: anywhere; }
