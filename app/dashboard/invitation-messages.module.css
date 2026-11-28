@@ -1,0 +1,11 @@
+.toolbar { margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.toolbar p { margin: 4px 0 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.cards { display: grid; gap: 12px; max-width: 760px; }
+.cards .card { min-width: 0; margin: 0; }
+.card h3 { margin-top: 0; }
+.card fieldset { min-width: 0; }
+.card textarea { resize: vertical; }
+.example { padding-block: 10px; }
+.example + .example { border-top: 1px solid var(--lux-border, #d8d0d7); }
+.example p { margin: 0 0 8px; }
