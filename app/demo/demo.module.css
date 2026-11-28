@@ -1,0 +1,15 @@
+
+.journey { max-width: 1120px; margin: 0 auto; }
+.journey nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 0 auto 2rem; }
+.journey nav a { padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 999px; color: inherit; text-decoration: none; font-size: .9rem; }
+.journey nav a:hover { text-decoration: underline; }
+.step { margin: 0 0 1.25rem; padding: clamp(1rem, 3vw, 2rem); scroll-margin-top: 1rem; }
+.step h2 { margin: .4rem 0 .6rem; font: normal clamp(1.45rem, 3vw, 2.25rem)/1.15 Georgia, serif; }
+.step p { max-width: 68ch; margin: 0 0 1.2rem; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); gap: 1rem; align-items: start; }
+.gallery figure { margin: 0; min-width: 0; }
+.gallery a { display: block; background: #f6f2f1; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.gallery img { display: block; width: 100%; height: auto; }
+.gallery figcaption { margin-top: .5rem; font-size: .9rem; }
+.portrait { width: min(100%, 440px); }
+.cta { margin: 1.25rem auto; text-align: center; }
