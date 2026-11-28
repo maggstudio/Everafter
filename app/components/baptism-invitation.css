@@ -37,3 +37,37 @@
  .studio-hero-baptism.studio-hero-cinema { --studio-photo-x: 70%; }
  .studio-hero-baptism-editorial .studio-hero-media { aspect-ratio: 4 / 3; }
 }
+
+/* Editorial layouts shared by the public invitation and the editor preview. */
+.studio-collection-baptism-bear .studio-hero-baptism-editorial {
+ grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+}
+.studio-collection-baptism-bear .studio-hero-media { min-height: clamp(390px, 48vw, 620px); }
+.studio-collection-baptism-bear .studio-hero-content { align-items: center; }
+.studio-collection-baptism-sailboat .studio-hero-baptism-editorial .studio-hero-content {
+ grid-row: 1;
+ padding-block: clamp(36px, 7vw, 88px);
+}
+.studio-collection-baptism-sailboat .studio-hero-baptism-editorial .studio-hero-media {
+ width: min(92%, 850px);
+ margin: 0 auto clamp(24px, 5vw, 64px);
+ aspect-ratio: 1.75;
+}
+:is(.studio-collection-baptism-bear,.studio-collection-baptism-sailboat) .studio-kind-text .studio-editorial-frame {
+ border: 0;
+ padding: 0;
+ box-shadow: none;
+}
+:is(.studio-collection-baptism-bear,.studio-collection-baptism-sailboat) .studio-kind-text .studio-editorial-photo {
+ aspect-ratio: 4 / 3;
+ object-fit: cover;
+}
+:is(.studio-collection-baptism-bear,.studio-collection-baptism-sailboat) .studio-venue-tile {
+ padding: 8px 12px;
+ border: 1px solid color-mix(in srgb, currentColor 24%, transparent)!important;
+}
+@media (max-width: 720px) {
+ .studio-collection-baptism-bear .studio-hero-baptism-editorial { grid-template-columns: minmax(0, 1fr); }
+ .studio-collection-baptism-bear .studio-hero-media { min-height: 0; }
+ .studio-collection-baptism-sailboat .studio-hero-baptism-editorial .studio-hero-media { aspect-ratio: 4 / 3; }
+}
