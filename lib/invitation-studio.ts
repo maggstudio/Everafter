@@ -28,12 +28,13 @@ function baptismTemplate(index: number): StudioDocument {
   rsvp:{enabled:true,title:'Confirmă participarea',description:'Spune-ne dacă vii și câte persoane veți fi.',maxGuests:20,notes:true},
   blocks:sections.map((kind,position)=>{
    const photos=defaultMedia(index,kind,true);
+   const cinematic=kind==='cover'&&model.photoMode==='background';
    return {
-    ...block(kind,kind+position,position%2?model.accent:model.paper,model.ink),
+    ...block(kind,kind+position,cinematic?'#151617':position%2?model.accent:model.paper,cinematic?'#fff':model.ink),
     ...copy[kind],templateStyle:model.id,font:'Lora',headingFont:model.font,
-    layout:kind==='cover'?model.layout:'stack',photoMode:kind==='cover'?'inline':'none',
+    layout:kind==='cover'?model.layout:'stack',photoMode:kind==='cover'?model.photoMode:'none',
     headingSize:kind==='cover'?125:100, padding:kind==='cover'?64:48,
-    ornament:kind==='cover'||kind==='closing'?model.ornament:'none',
+    ornament:kind==='closing'?'line':'none',
     demoPhotos:photos,originalDemoPhotos:photos,
    };
   }),
