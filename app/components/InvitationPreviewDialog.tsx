@@ -8,9 +8,10 @@ import {InvitationRsvpDemo} from './InvitationRsvpFields';
 import InvitationPhotoCredits from './InvitationPhotoCredits';
 import {rsvpTheme} from './rsvpTheme';
 
-export default function InvitationPreviewDialog({doc,context,onClose}:{
+export default function InvitationPreviewDialog({doc,context,sample,onClose}:{
  doc:StudioDocument;
  context:StudioContext;
+ sample?:boolean;
  onClose:()=>void;
 }){
  const dialogRef=useRef<HTMLDialogElement>(null);
@@ -25,6 +26,7 @@ export default function InvitationPreviewDialog({doc,context,onClose}:{
    <button type="button" className="button secondary" autoFocus onClick={()=>dialogRef.current?.close()}>
     <ArrowLeft size={16} aria-hidden="true"/> Înapoi la configurator
    </button>
+   {sample&&<span className="hint" style={{display:'inline-block',margin:'4px 12px'}}>Model demonstrativ · date fictive</span>}
   </header>
   <div className="studio-public-site" onClick={event=>{
    if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!(event.target instanceof Element))return;
