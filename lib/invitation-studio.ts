@@ -121,6 +121,7 @@ export function template(index=0,baptism=false):StudioDocument{
  const chapterInk=[3,7].includes(index)?paper:ink;
  return editorialTemplate(index,false,{
   style:templateStyles[index]||templateStyles[0],
+  lightCover:templateStyles[index]==='confetti',
   colors:{light,ink:chapterInk,accent:modern?.accent[1]||light,dark:chapterInk,white:'#fffaf0'},
   coverFont:modern?.font||weddingCoverFonts[index]||'Cormorant Garamond',heading:'Cormorant Garamond',
   titles:{text:'Povestea noastră',family:'Alături de noi',location:'Unde ne întâlnim',countdown:'Până la ziua cea mare',closing:'Cu drag',rsvp:'Vei fi alături de noi?'},
