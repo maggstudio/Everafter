@@ -35,3 +35,45 @@
 @media (max-width: 400px) {
  .actions button { flex: 1 1 auto; }
 }
+
+.mockups {
+ aspect-ratio: 880 / 570;
+ display: grid;
+ grid-template-columns: 69fr 31fr;
+ align-items: center;
+ gap: 3%;
+ padding: 5% 5% 2%;
+ box-sizing: border-box;
+ container-type: inline-size;
+ background: #f4efe9;
+}
+.desktop, .phone {
+ position: relative;
+ overflow: hidden;
+ isolation: isolate;
+ border: clamp(3px, 1.2cqw, 8px) solid #302b30;
+ box-shadow: 0 8px 16px #302b3033;
+}
+.desktop { aspect-ratio: 16 / 10; border-radius: 7px; }
+.phone { aspect-ratio: 9 / 17; border-radius: 12px; }
+.mockups img {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+}
+.mockups :is(.desktop,.phone) > div {
+ position: absolute;
+ inset: 0;
+ display: grid;
+ gap: 3%;
+ place-content: center;
+ justify-items: center;
+ padding: 4%;
+ text-align: center;
+ text-shadow: 0 1px 4px #fff, 0 0 8px #fff;
+}
+.mockups strong { font-size: 5.5cqw; line-height: 1; font-weight: 400; }
+.mockups .phone strong { font-size: 4.3cqw; }
+.mockups small { font-size: max(7px, 2.1cqw); line-height: 1.15; }
