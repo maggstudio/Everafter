@@ -1,5 +1,6 @@
 'use client';
-import {useRef,useState,type CSSProperties,type ReactNode} from 'react';
+import {useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
+import QRCode from 'qrcode';
 import {invitationInk} from '../../lib/invitation-contrast';
 import {receptionPosterModels,type ReceptionPosterModel} from '../../lib/reception-poster-models';
 import type {Wedding} from '../../lib/demo';
@@ -58,11 +59,40 @@ const fontOptions=[
  ['Arial, sans-serif','Modern'],
  ['Palatino, Georgia, serif','Romantic'],
 ];
+const paperFormats={A1:[594,841],A2:[420,594],A3:[297,420],A4:[210,297]} as const;
+type PaperFormat=keyof typeof paperFormats;
+
+function vectorCode(link:string){
+ if(!link)return null;
+ const {size,data}=QRCode.create(link,{errorCorrectionLevel:'M'}).modules;
+ const quietZone=4;
+ const paths:string[]=[];
+ for(let row=0;row<size;row++){
+  for(let col=0;col<size;col++){
+   if(data[row*size+col])paths.push('M'+(col+quietZone)+' '+(row+quietZone)+'h1v1h-1z');
+  }
+ }
+ return {size:size+2*quietZone,path:paths.join('')};
+}
+
+const largePrintCss=`
+ .wedly-reception-art .poster-cover,
+ .wedly-reception-art[data-layout=frame] .poster-cover {
+  position:static; z-index:auto; align-self:center;
+  height:auto; max-height:22%; object-fit:contain; margin-block-start:5cqw;
+ }
+ .wedly-reception-art[data-layout=bottom] .poster-cover {margin-block:0 5cqw}
+ .wedly-reception-art .poster-copy,
+ .wedly-reception-art[data-layout=frame] .poster-copy {
+  flex:1; margin:0; padding:5cqw 7cqw; gap:2cqw;
+ }
+`;
+
 const defaultInstruction='Scanează codul QR și găsește-ți masa.';
 
 type ArtworkProps={
  model:ReceptionPosterModel;heading:string;names:string;date:string;
- instruction:string;qr:string;photo?:string;font?:string;ink?:string;printable?:boolean;
+ instruction:string;qr?:ReturnType<typeof vectorCode>;photo?:string;font?:string;ink?:string;printable?:boolean;
 };
 
 function PosterArtwork({model,heading,names,date,instruction,qr,photo,font,ink,printable}:ArtworkProps){
@@ -77,7 +107,10 @@ function PosterArtwork({model,heading,names,date,instruction,qr,photo,font,ink,p
    <h3 className="poster-name">{names}</h3>
    {date&&<p className="poster-date">{date}</p>}
    {photo&&<img className="poster-event-photo" src={photo} alt="Fotografie eveniment"/>}
-   {qr?<img className="poster-code" src={qr} alt="Cod QR recepție"/>:<span className="poster-code poster-code-empty">Cod QR</span>}
+   {qr?<svg className="poster-code" viewBox={`0 0 ${qr.size} ${qr.size}`} role="img" aria-label="Cod QR recepție" shapeRendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+    <rect width={qr.size} height={qr.size} fill="#ffffff"/>
+    <path d={qr.path} fill="#000000"/>
+   </svg>:<span className="poster-code poster-code-empty">Cod QR</span>}
    <p className="poster-instruction">{instruction}</p>
   </div>
  </div>;
@@ -87,7 +120,7 @@ function Easel({children}:{children:ReactNode}){
  return <div className={styles.easel} style={{backgroundImage:"url('/reception/easel-preview.webp')"}}><div className={styles.board}>{children}</div></div>;
 }
 
-export default function ReceptionPoster({qr,wedding,onSelectModel}:{qr:string;wedding:Wedding;onSelectModel?:(id:string)=>void}){
+export default function ReceptionPoster({link,wedding,onSelectModel}:{link:string;wedding:Wedding;onSelectModel?:(id:string)=>void}){
  const baptism=wedding.eventType==='baptism';
  const models=receptionPosterModels(baptism);
  const coverStyle=(wedding.invitationDesign?.studio||wedding.invitationDesign?.studioDraft)?.blocks.find(block=>block.kind==='cover')?.templateStyle;
@@ -101,7 +134,8 @@ export default function ReceptionPoster({qr,wedding,onSelectModel}:{qr:string;we
  const [names,setNames]=useState(title);
  const [instruction,setInstruction]=useState(defaultInstruction);
  const [font,setFont]=useState('');
- const [size,setSize]=useState<'A4'|'A3'>('A4');
+ const [size,setSize]=useState<PaperFormat>('A4');
+ const qr=useMemo(()=>vectorCode(link),[link]);
  const [ink,setInk]=useState('');
  const [photo,setPhoto]=useState('');
  const [printError,setPrintError]=useState('');
@@ -123,9 +157,10 @@ export default function ReceptionPoster({qr,wedding,onSelectModel}:{qr:string;we
   doc.title='Afiș recepție WEDLY';
   doc.documentElement.lang='ro';
   const css=doc.createElement('style');
-  const width=size==='A3'?297:210;
-  const height=size==='A3'?420:297;
-  css.textContent='@page{size:'+size+' portrait;margin:0}body{margin:0;width:'+width+'mm;height:'+height+'mm;}'+artworkCss;
+  const [width,height]=paperFormats[size];
+  const large=size==='A1'||size==='A2';
+  css.textContent=`@page{size:${width}mm ${height}mm;margin:0}html,body{margin:0;width:${width}mm;height:${height}mm;overflow:hidden}`+
+   artworkCss+(large?largePrintCss:'');
   doc.head.append(css);
   document.querySelectorAll('link[id^="wedly-invitation-font-"],link[href*="boho"]').forEach(link=>doc.head.append(doc.importNode(link,true)));
   const clone=doc.importNode(artwork,true);
@@ -139,6 +174,15 @@ export default function ReceptionPoster({qr,wedding,onSelectModel}:{qr:string;we
   doc.body.append(clone);
   try{
    await Promise.all(images.map(img=>img.decode()));
+   if(large){
+    // Keep raster photos at a minimum effective density of 150 pixels per inch.
+    for(const img of images){
+     const printWidth=img.naturalWidth*25.4/150;
+     const printHeight=img.naturalHeight*25.4/150;
+     img.style.maxWidth=printWidth+'mm';
+     img.style.maxHeight=(img.classList.contains('poster-cover')?Math.min(printHeight,height*.22):printHeight)+'mm';
+    }
+   }
    await doc.fonts.ready;
    popup.focus();
    popup.print();
@@ -155,7 +199,7 @@ export default function ReceptionPoster({qr,wedding,onSelectModel}:{qr:string;we
   <div className={styles.catalog} role="group" aria-label="Alege modelul de afiș">
    {models.map(item=><div key={item.id} className={styles.model} data-selected={model.id===item.id}>
     <div aria-hidden="true"><Easel><PosterArtwork model={item} heading="Bine ați venit!"
-     names={baptism?'Botezul lui Luca':'Irina & Matei'} date="19 iunie 2027" instruction="Scanează și găsește-ți masa." qr=""/></Easel></div>
+     names={baptism?'Botezul lui Luca':'Irina & Matei'} date="19 iunie 2027" instruction="Scanează și găsește-ți masa."/></Easel></div>
     <button type="button" className={styles.modelName} aria-pressed={model.id===item.id} onClick={()=>choose(item.id)}>{item.name}</button>
    </div>)}
   </div>
@@ -166,7 +210,13 @@ export default function ReceptionPoster({qr,wedding,onSelectModel}:{qr:string;we
     <figcaption>Previzualizare pe șevalet · {model.name}</figcaption>
    </figure>
    <div className="poster-fields">
-    <label>Format<select value={size} onChange={e=>setSize(e.target.value==='A3'?'A3':'A4')}><option>A4</option><option>A3</option></select></label>
+    <label>Format afiș<select value={size} onChange={e=>setSize(e.target.value as PaperFormat)}>
+     {(Object.keys(paperFormats) as PaperFormat[]).map(format=>{
+      const [width,height]=paperFormats[format];
+      return <option key={format} value={format}>{format} · {width} × {height} mm</option>;
+     })}
+    </select></label>
+    {(size==='A1'||size==='A2')&&<p className="hint">În PDF, fotografiile sunt încadrate la o dimensiune potrivită rezoluției lor. Textul și codul QR rămân scalabile.</p>}
     <label>Titlu<input maxLength={80} value={heading} onChange={e=>setHeading(e.target.value)}/></label>
     <label>Nume<input maxLength={100} value={names} onChange={e=>setNames(e.target.value)}/></label>
     <label>Instrucțiuni<textarea maxLength={180} value={instruction} onChange={e=>setInstruction(e.target.value)}/></label>
