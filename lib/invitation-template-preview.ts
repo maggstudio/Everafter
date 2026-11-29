@@ -1,11 +1,13 @@
 import type {StudioContext} from '../app/components/InvitationRenderer';
 import {defaultWedding,type Wedding} from './demo';
 import {prepareVenues} from './event-venues';
+import {autumnModelIndex,summerModelIndex} from './studio-demo-media';
 import {template,type StudioDocument} from './invitation-studio';
 
 export function templatePreview(index:number,baptism:boolean):{doc:StudioDocument;context:StudioContext;sample:true}{
  const year=new Date().getUTCFullYear()+1;
- const isoDate=year+'-06-19';
+ const dateSuffix=baptism?'-06-19':index===autumnModelIndex?'-10-09':index===summerModelIndex?'-07-17':'-06-19';
+ const isoDate=year+dateSuffix;
  const city='Brașov';
  const wedding:Wedding={
   ...defaultWedding,eventType:baptism?'baptism':'wedding',date:isoDate,city,

@@ -4,7 +4,7 @@ import {baptismModels} from '../../lib/baptism-models';
 import '../components/baptism-invitation.css';
 import {ArrowLeft,ArrowRight,Eye,X,Undo2,Redo2,Check,Heart,CalendarDays,MapPin,Type,Mail,Send} from 'lucide-react';
 import {block,kinds,labels,palettes,template,sanitizeStudio,studioFonts,type Block,type StudioDocument,type RsvpQuestion,type Kind} from '../../lib/invitation-studio';
-import {bohoModelIndex,springModelIndex,demoUrl,demoMedia,mediaCategories,mediaCategory,isStockPhoto,type DemoMediaKey} from '../../lib/studio-demo-media';
+import {bohoModelIndex,springModelIndex,summerModelIndex,autumnModelIndex,demoUrl,demoMedia,mediaCategories,mediaCategory,isStockPhoto,type DemoMediaKey} from '../../lib/studio-demo-media';
 
 import {supabase} from '../../lib/supabase';
 import type {OnlinePhoto} from '../../lib/online-invitation-photos';
@@ -20,9 +20,9 @@ import catalogStyles from './invitation-catalog.module.css';
 import messageStyles from './invitation-messages.module.css';
 import {type StudioContext} from '../components/InvitationRenderer';
 const modelGroups = [
- {label:'Recomandate', indexes:[springModelIndex,bohoModelIndex,0,1,2,4]},
+ {label:'Recomandate', indexes:[summerModelIndex,autumnModelIndex,springModelIndex,bohoModelIndex,0,1]},
  {label:'Clasice', indexes:[0,2,3,4,5,6,7]},
- {label:'Moderne', indexes:[springModelIndex,bohoModelIndex,1,10,11,12,13,14,15,16,17]},
+ {label:'Moderne', indexes:[summerModelIndex,autumnModelIndex,springModelIndex,bohoModelIndex,1,10,11,12,13,14,15,16,17]},
  {label:'Pastelate', indexes:[8,9,18,19]},
  {label:'Toate', indexes:palettes.map((_,index)=>index)},
 ] as const;
@@ -30,7 +30,7 @@ const modelDescriptions = [
  'Clasic romantic','Editorial minimalist','Verde natural','Noapte elegantă','Romantic floral',
  'Tonuri mediteraneene','Lux discret','Regal','Pastel delicat','Poveste de botez',
  'Colorat și romantic','Retro disco','Culori de vară','Carte poștală','Tonuri calde',
- 'Picnic în grădină','Tipografie îndrăzneață','Apus retro','Pastel jucăuș','Festiv și optimist','Boho în tonuri de șampanie, cu o arcadă la apus și fotografii de recuzită pe tot parcursul invitației.','Margarete, flori albe și verde salvie, cu fotografii din aceeași grădină.',
+ 'Picnic în grădină','Tipografie îndrăzneață','Apus retro','Pastel jucăuș','Festiv și optimist','Boho în tonuri de șampanie, cu o arcadă la apus și fotografii de recuzită pe tot parcursul invitației.','Margarete, flori albe și verde salvie, cu fotografii din aceeași grădină.','Lumină mediteraneană, flori de lămâi și o petrecere la malul mării.','Frunze arămii, tonuri burgundy și o petrecere la lumina lumânărilor.',
 ];
 
 const messageFields:Partial<Record<Kind,{label:string;body:boolean}>>={

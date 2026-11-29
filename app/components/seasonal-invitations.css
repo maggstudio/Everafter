@@ -1,0 +1,26 @@
+.studio-renderer:is(.studio-collection-summer,.studio-collection-autumn) .studio-hero { min-height: clamp(590px, 91svh, 850px); }
+.studio-renderer:is(.studio-collection-summer,.studio-collection-autumn) .studio-hero-content { padding-bottom: clamp(26px, 6svh, 74px); }
+.studio-renderer.studio-collection-summer .studio-hero.studio-hero-cinema .studio-hero-type h1 {
+ text-transform: uppercase;
+ letter-spacing: .06em;
+ font-weight: 400;
+ color: #fffdf3;
+ -webkit-text-stroke: .06em #203c4c;
+}
+.studio-renderer.studio-collection-autumn .studio-hero.studio-hero-cinema .studio-hero-type h1 {
+ line-height: 1.17;
+ color: #fff3df;
+ -webkit-text-stroke: .055em #3e2526;
+}
+.studio-collection-summer .studio-hero-cta,
+.studio-collection-summer .studio-venue-tile a { border-radius: 999px; }
+.studio-collection-autumn .studio-hero-cta,
+.studio-collection-autumn .studio-venue-tile a { border-radius: 3px; }
+:is(.studio-collection-summer,.studio-collection-autumn) .studio-venue-tile > img { aspect-ratio: 4 / 3; }
+.studio-renderer:is(.studio-collection-summer,.studio-collection-autumn) :is(.studio-kind-text,.studio-kind-closing) { min-height: clamp(320px, 52svh, 550px); }
+@media (prefers-reduced-motion: no-preference) {
+ :is(.studio-collection-summer,.studio-collection-autumn) .studio-chapter.studio-revealed .studio-section-copy,
+ :is(.studio-collection-summer,.studio-collection-autumn) .studio-venue-chapter.studio-revealed .studio-venue-tile {
+  animation: wedly-spring-reveal .65s ease-out both;
+ }
+}
