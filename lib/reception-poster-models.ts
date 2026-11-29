@@ -1,6 +1,5 @@
 import {baptismModels} from './baptism-models';
 import {coverHeadingFont,palettes,template} from './invitation-studio';
-import {coverPhotoSources,demoUrl} from './studio-demo-media';
 
 const plainModels:ReceptionPosterModel[]=[
  {id:'classic',name:'Classic Gold',paper:'#fffaf0',ink:'#70563d',line:'#c5a675',ornament:'✦'},
@@ -12,22 +11,19 @@ const plainModels:ReceptionPosterModel[]=[
 
 export type ReceptionPosterModel={
  id:string;name:string;paper:string;ink:string;line:string;ornament:string;
- photo?:string;style?:string;font?:string;layout?:'top'|'frame'|'bottom';
+ style?:string;font?:string;
 };
 
-const layouts=['top','frame','bottom'] as const;
 function invitationModels(baptism:boolean):ReceptionPosterModel[]{
  const names=baptism?baptismModels.map(model=>model.name):palettes.map(([name])=>name);
  return names.map((name,index)=>{
   const doc=template(index,baptism);
   const cover=doc.blocks[0];
   const paper=doc.blocks[1];
-  const key=cover.demoPhotos?.[0];
   return {
    id:'invitation-'+cover.templateStyle,name,style:cover.templateStyle,
    paper:paper.background,ink:paper.color,line:paper.color,ornament:baptism?'✦':'❦',
-   photo:key?coverPhotoSources(demoUrl(key)).desktop:undefined,
-   font:coverHeadingFont(cover),layout:layouts[index%layouts.length],
+   font:coverHeadingFont(cover),
   };
  });
 }

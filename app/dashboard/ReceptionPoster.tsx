@@ -1,6 +1,7 @@
 'use client';
 import {useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import QRCode from 'qrcode';
+import Image from 'next/image';
 import {invitationInk} from '../../lib/invitation-contrast';
 import {receptionPosterModels,type ReceptionPosterModel} from '../../lib/reception-poster-models';
 import type {Wedding} from '../../lib/demo';
@@ -21,17 +22,14 @@ const artworkCss=`
   pointer-events:none; z-index:2;
  }
  .wedly-reception-art .poster-cover {
-  display:block; width:100%; height:35%; flex:none; object-fit:cover;
+  position:absolute; inset:0; z-index:-1; display:block;
+  width:100%; height:100%; object-fit:cover;
  }
- .wedly-reception-art[data-layout=frame] .poster-cover {
-  position:absolute; inset:0; height:100%; z-index:-1;
- }
- .wedly-reception-art[data-layout=bottom] .poster-cover {order:2}
  .wedly-reception-art .poster-copy {
-  flex:1; min-height:0; display:flex; flex-direction:column; align-items:center;
-  justify-content:center; gap:1.9cqw; padding:4cqw 7cqw; overflow-wrap:anywhere;
+  flex:0 1 auto; min-height:0; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:1.9cqw; margin:auto 8%; padding:6cqw 5cqw;
+  overflow-wrap:anywhere; border:1px solid var(--poster-line);
  }
- .wedly-reception-art[data-layout=frame] .poster-copy {flex:0 1 auto; margin:auto 8%; padding:6cqw 5cqw;}
  .wedly-reception-art .poster-copy :is(h3,p) {margin:0; color:inherit; font-family:inherit; line-height:1.12}
  .wedly-reception-art .poster-ornament {font-size:5cqw; line-height:1}
  .wedly-reception-art .poster-greeting {font:600 4.5cqw/1.12 Georgia,serif;}
@@ -75,19 +73,6 @@ function vectorCode(link:string){
  return {size:size+2*quietZone,path:paths.join('')};
 }
 
-const largePrintCss=`
- .wedly-reception-art .poster-cover,
- .wedly-reception-art[data-layout=frame] .poster-cover {
-  position:static; z-index:auto; align-self:center;
-  height:auto; max-height:22%; object-fit:contain; margin-block-start:5cqw;
- }
- .wedly-reception-art[data-layout=bottom] .poster-cover {margin-block:0 5cqw}
- .wedly-reception-art .poster-copy,
- .wedly-reception-art[data-layout=frame] .poster-copy {
-  flex:1; margin:0; padding:5cqw 7cqw; gap:2cqw;
- }
-`;
-
 const defaultInstruction='Scanează codul QR și găsește-ți masa.';
 
 type ArtworkProps={
@@ -97,11 +82,13 @@ type ArtworkProps={
 
 function PosterArtwork({model,heading,names,date,instruction,qr,photo,font,ink,printable}:ArtworkProps){
  const color=ink||invitationInk(model.ink,model.paper);
+ const background='/reception/poster-backgrounds/'+model.id+'.webp';
  const style={backgroundColor:model.paper,color,fontFamily:font||model.font||'Georgia, serif','--poster-line':model.line} as CSSProperties;
- return <div className="wedly-reception-art" style={style} data-layout={model.layout}
+ return <div className="wedly-reception-art" style={style}
   data-compact={photo||heading.length>36||names.length>38||instruction.length>90?true:undefined}>
-  {model.photo&&<img className="poster-cover" src={model.photo} alt="" loading={printable?'eager':'lazy'}/>}
-  <div className="poster-copy" style={model.layout==='frame'?{backgroundColor:model.paper}:undefined}>
+  {printable?<img className="poster-cover" src={background} alt=""/>:
+   <Image className="poster-cover" src={background} alt="" width={2808} height={3976} sizes="160px"/>}
+  <div className="poster-copy" style={{backgroundColor:model.paper}}>
    <span className="poster-ornament" aria-hidden="true">{model.ornament}</span>
    <p className="poster-greeting">{heading}</p>
    <h3 className="poster-name">{names}</h3>
@@ -158,9 +145,7 @@ export default function ReceptionPoster({link,wedding,onSelectModel}:{link:strin
   doc.documentElement.lang='ro';
   const css=doc.createElement('style');
   const [width,height]=paperFormats[size];
-  const large=size==='A1'||size==='A2';
-  css.textContent=`@page{size:${width}mm ${height}mm;margin:0}html,body{margin:0;width:${width}mm;height:${height}mm;overflow:hidden}`+
-   artworkCss+(large?largePrintCss:'');
+  css.textContent=`@page{size:${width}mm ${height}mm;margin:0}html,body{margin:0;width:${width}mm;height:${height}mm;overflow:hidden}`+artworkCss;
   doc.head.append(css);
   document.querySelectorAll('link[id^="wedly-invitation-font-"],link[href*="boho"]').forEach(link=>doc.head.append(doc.importNode(link,true)));
   const clone=doc.importNode(artwork,true);
@@ -174,15 +159,6 @@ export default function ReceptionPoster({link,wedding,onSelectModel}:{link:strin
   doc.body.append(clone);
   try{
    await Promise.all(images.map(img=>img.decode()));
-   if(large){
-    // Keep raster photos at a minimum effective density of 150 pixels per inch.
-    for(const img of images){
-     const printWidth=img.naturalWidth*25.4/150;
-     const printHeight=img.naturalHeight*25.4/150;
-     img.style.maxWidth=printWidth+'mm';
-     img.style.maxHeight=(img.classList.contains('poster-cover')?Math.min(printHeight,height*.22):printHeight)+'mm';
-    }
-   }
    await doc.fonts.ready;
    popup.focus();
    popup.print();
@@ -216,7 +192,6 @@ export default function ReceptionPoster({link,wedding,onSelectModel}:{link:strin
       return <option key={format} value={format}>{format} · {width} × {height} mm</option>;
      })}
     </select></label>
-    {(size==='A1'||size==='A2')&&<p className="hint">În PDF, fotografiile sunt încadrate la o dimensiune potrivită rezoluției lor. Textul și codul QR rămân scalabile.</p>}
     <label>Titlu<input maxLength={80} value={heading} onChange={e=>setHeading(e.target.value)}/></label>
     <label>Nume<input maxLength={100} value={names} onChange={e=>setNames(e.target.value)}/></label>
     <label>Instrucțiuni<textarea maxLength={180} value={instruction} onChange={e=>setInstruction(e.target.value)}/></label>
