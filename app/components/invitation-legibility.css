@@ -1,9 +1,17 @@
 .studio-renderer .studio-hero.studio-hero-cinema .studio-hero-type {
- background: rgba(18, 15, 20, .88);
+ background: none;
  color: #fff;
- padding: clamp(18px, 4vw, 36px);
- box-sizing: border-box;
- border-radius: 10px;
+}
+.studio-renderer .studio-hero.studio-hero-cinema .studio-hero-media::after {
+ content: none;
+}
+.studio-renderer .studio-hero.studio-hero-cinema .studio-hero-type :is(h1, p, .studio-hero-date, .studio-hero-eyebrow, .studio-hero-scroll) {
+ paint-order: stroke fill;
+ -webkit-text-stroke: .095em rgba(24, 18, 23, .9);
+ text-shadow: 0 1px 2px #181217, 0 2px 7px #181217d9, 0 4px 16px #181217a6;
+}
+.studio-renderer .studio-hero.studio-hero-cinema .studio-hero-type :is(p, .studio-hero-date, .studio-hero-scroll) {
+ font-weight: 600;
 }
 .studio-renderer .studio-hero h1,
 .studio-renderer .studio-hero-message,
