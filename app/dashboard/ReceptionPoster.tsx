@@ -88,7 +88,7 @@ function PosterArtwork({model,heading,names,date,instruction,qr,photo,font,ink,p
   data-compact={photo||heading.length>36||names.length>38||instruction.length>90?true:undefined}>
   {printable?<img className="poster-cover" src={background} alt=""/>:
    <Image className="poster-cover" src={background} alt="" width={2808} height={3976} sizes="160px"/>}
-  <div className="poster-copy" style={{backgroundColor:model.id==='invitation-romantic'?model.paper+'D9':model.paper}}>
+  <div className="poster-copy" style={{backgroundColor:`color-mix(in srgb, ${model.paper} 75%, transparent)`}}>
    <span className="poster-ornament" aria-hidden="true">{model.ornament}</span>
    <p className="poster-greeting">{heading}</p>
    <h3 className="poster-name">{names}</h3>
