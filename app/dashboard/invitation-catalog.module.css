@@ -72,8 +72,11 @@
  justify-items: center;
  padding: 4%;
  text-align: center;
- text-shadow: 0 1px 4px #fff, 0 0 8px #fff;
+ paint-order: stroke fill;
+ -webkit-text-stroke: .07em var(--studio-card-outline, #281d23);
+ text-shadow: 0 1px 3px var(--studio-card-outline, #281d23), 0 0 8px var(--studio-card-outline, #281d23);
 }
+.darkInk { --studio-card-outline: #fffffff0; }
 .mockups strong { font-size: 5.5cqw; line-height: 1; font-weight: 400; }
 .mockups .phone strong { font-size: 4.3cqw; }
 .mockups small { font-size: max(7px, 2.1cqw); line-height: 1.15; }

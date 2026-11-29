@@ -1,10 +1,10 @@
 'use client';
 import {useState,useEffect,useRef} from 'react';
-import {baptismEditorial,baptismModels} from '../../lib/baptism-models';
+import {baptismModels} from '../../lib/baptism-models';
 import '../components/baptism-invitation.css';
 import {ArrowLeft,ArrowRight,Eye,X,Undo2,Redo2,Check,Heart,CalendarDays,MapPin,Type,Mail,Send} from 'lucide-react';
-import {block,kinds,labels,palettes,template,sanitizeStudio,studioFonts,type Block,type StudioDocument,type RsvpQuestion,type Kind} from '../../lib/invitation-studio';
-import {bohoModelIndex,springModelIndex,summerModelIndex,autumnModelIndex,demoUrl,demoMedia,mediaCategories,mediaCategory,isStockPhoto,type DemoMediaKey} from '../../lib/studio-demo-media';
+import {block,coverHeadingFont,kinds,labels,palettes,template,sanitizeStudio,studioFonts,type Block,type StudioDocument,type RsvpQuestion,type Kind} from '../../lib/invitation-studio';
+import {bohoModelIndex,springModelIndex,summerModelIndex,autumnModelIndex,coverPhotoSources,demoUrl,demoMedia,mediaCategories,mediaCategory,isStockPhoto,type DemoMediaKey} from '../../lib/studio-demo-media';
 
 import {supabase} from '../../lib/supabase';
 import type {OnlinePhoto} from '../../lib/online-invitation-photos';
@@ -15,6 +15,7 @@ import EventDetailsFields from '../components/EventDetailsFields';
 import OnlinePhotoPicker from './OnlinePhotoPicker';
 import InvitationFonts from '../components/InvitationFonts';
 import InvitationPreviewDialog from '../components/InvitationPreviewDialog';
+import {invitationInk} from '../../lib/invitation-contrast';
 import {templatePreview} from '../../lib/invitation-template-preview';
 import catalogStyles from './invitation-catalog.module.css';
 import messageStyles from './invitation-messages.module.css';
@@ -72,17 +73,18 @@ export default function InvitationStudio({initial,publishedInitial,context,writa
  const renderModel=(i:number)=>{
   const model=baptism?baptismModels[i]:undefined;
   const name=model?.name??palettes[i][0];
-  const type=baptism?'baptism':'wedding';
-  const editorial=baptismEditorial(model?.id);
-  const sample=editorial?templatePreview(i,true):undefined;
+  const sample=templatePreview(i,baptism);
+  const cover=sample.doc.blocks[0];
+  const coverSources=coverPhotoSources(cover.demoPhotos?.[0]?demoUrl(cover.demoPhotos[0]):undefined);
+  const darkInk=invitationInk('#000000',cover.color)!=='#000000';
   return <article key={name} className={catalogStyles.card}>
    <figure className={catalogStyles.devices}>
-    {model&&editorial&&sample?<div className={catalogStyles.mockups} aria-label={name+' afișat pe desktop și pe telefon'}>
-     {['desktop','phone'].map(device=><div key={device} className={device==='desktop'?catalogStyles.desktop:catalogStyles.phone} style={{color:model.ink}}>
-      <img src={device==='phone'?'/invitation-photos/baptism/'+model.id+'-mobile.webp':demoUrl(model.id)} loading="lazy" decoding="async" alt=""/>
-      <div><small>Invitație de botez</small><strong style={{fontFamily:editorial.font}}>{sample.context.eventName}</strong><small>{sample.context.date}</small></div>
+    <div className={catalogStyles.mockups+(darkInk?' '+catalogStyles.darkInk:'')} aria-hidden="true" style={{color:cover.color}}>
+     {(['desktop','phone'] as const).map(device=><div key={device} className={catalogStyles[device]} style={{background:cover.background}}>
+      <img src={coverSources[device]} loading="lazy" decoding="async" alt=""/>
+      <div><small>{baptism?'Invitație de botez':'Invitație de nuntă'}</small><strong style={{fontFamily:coverHeadingFont(cover)}}>{cover.title||sample.context.eventName}</strong><small>{sample.context.date}</small></div>
      </div>)}
-    </div>:<img src={'/invitation-catalog/'+type+'-'+i+'.webp'} width={880} height={570} loading="lazy" decoding="async" alt={name+' · '+(baptism?'Botezul lui Luca':'Irina și Matei')+' afișat pe desktop și pe telefon'}/>}
+    </div>
     <figcaption><span>Desktop</span><span>Telefon</span></figcaption>
    </figure>
    <div className={catalogStyles.body}>
@@ -90,7 +92,7 @@ export default function InvitationStudio({initial,publishedInitial,context,writa
     <p className="guided-model-description">{model?.description??modelDescriptions[i]}</p>
     <div className={catalogStyles.actions}>
      <button type="button" className="button secondary" aria-label={'Alege modelul '+name} disabled={!writable||uploading} onClick={()=>choose(i)}>Alege modelul</button>
-     <button type="button" className="button" aria-label={'Previzualizează modelul '+name} disabled={uploading} onClick={()=>setPreview(templatePreview(i,baptism))}>Previzualizează</button>
+     <button type="button" className="button" aria-label={'Previzualizează modelul '+name} disabled={uploading} onClick={()=>setPreview(sample)}>Previzualizează</button>
     </div>
    </div>
   </article>
