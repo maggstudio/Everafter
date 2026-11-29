@@ -24,6 +24,21 @@ const baptismChapterMedia:Record<string,string>=Object.fromEntries(
 );
 const isBaptismChapterMedia=(key:string)=>Object.prototype.hasOwnProperty.call(baptismChapterMedia,key);
 const weddingCovers:Record<string,string>={
+ 'classic-cover':'Timeless · Trandafiri ivoire și argint',
+ 'editorial-cover':'Editorial · Cale albe în lumina galeriei',
+ 'cinema-cover':'Midnight · Arcadă la lumina lumânărilor',
+ 'terracotta-cover':'Terracotta · Arcade de lut și ramuri de măslin',
+ 'champagne-cover':'Champagne · Reflexii aurii și trandafiri ivoire',
+ 'royal-cover':'Royal · Catifea vișinie și oglinzi aurite',
+ 'cloud-cover':'Cloud · Hortensii în nuanțe de cer',
+ 'star-cover':'Little star · Stele aurii pe satin',
+ 'pop-cover':'Pop Love · Flori și panglici în roz și roșu',
+ 'postcard-cover':'Postcard · Terasă pe coasta Italiei',
+ 'lemon-cover':'Lemon Party · Livadă de lămâi',
+ 'picnic-cover':'Garden Picnic · Flori de câmp și carouri verzi',
+ 'bold-cover':'Bold Type · Umbre grafice și flori albe',
+ 'sunset-cover':'Retro Sunset · Apus ambrat și sticlă colorată',
+ 'candy-cover':'Candy Hearts · Inimi translucide și bujori',
  'romantic-cover':'Romance · Trandafiri la răsărit',
  'disco-cover':'Disco Fever · Reflexii de ring',
  'peach-cover':'Peach Club · Lumină de livadă',
@@ -34,8 +49,11 @@ export const demoMedia:Record<string,string>={...weddingCovers,...baptismChapter
 export type DemoMediaKey=string;
 export function isDemoMedia(v:unknown):v is DemoMediaKey{return typeof v==='string'&&(Object.prototype.hasOwnProperty.call(demoMedia,v)||Object.prototype.hasOwnProperty.call(imported,v))}
 export function demoUrl(key:DemoMediaKey){if(isWeddingCover(key))return '/invitation-photos/wedding-covers/'+key+'.webp';if(isSeasonalMedia(key))return '/invitation-photos/'+key.split('-')[0]+'/'+key+'.webp';if(isSpringMedia(key))return '/invitation-photos/spring/'+key+'.webp';if(isBohoMedia(key))return '/invitation-photos/boho/'+key+'.webp';if(isBaptismChapterMedia(key)||key===baptismStoryPhoto.id||baptismStyles.some(id=>id===key))return '/invitation-photos/baptism/'+key+'.webp?v=cinema';if(manual[key])return manual[key].url;return isStockPhoto(key)?'/invitation-photos/'+key+'.webp':'/invitation-backgrounds/'+key+'.svg'}
+const weddingMobileCovers=['editorial','champagne','royal','star','pop','bold','sunset','candy'];
 export function coverPhotoSources(photo:string|undefined){
  if(!photo)return {};
+ const weddingCover=weddingMobileCovers.find(style=>photo===demoUrl(style+'-cover'));
+ if(weddingCover)return {desktop:photo,phone:'/invitation-photos/wedding-covers/'+weddingCover+'-cover-mobile.webp'};
  const mobileModel=baptismModels.find(model=>baptismEditorial(model.id)&&photo===demoUrl(model.id));
  const wideCollection=['summer','autumn','spring','boho'].find(collection=>photo===demoUrl((collection==='boho'?'boho-aurea':collection)+'-arch'));
  if(wideCollection){
