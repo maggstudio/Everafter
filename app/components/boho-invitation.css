@@ -1,0 +1,51 @@
+/* latin-ext */
+@font-face {
+  font-family: 'Boho Aurea Script';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/great-vibes-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Boho Aurea Script';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/great-vibes-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.studio-renderer.studio-collection-boho .studio-hero {
+ min-height: clamp(590px, 90svh, 850px);
+}
+.studio-renderer.studio-collection-boho .studio-hero-content {
+ padding-bottom: clamp(28px, 7svh, 80px);
+}
+.studio-renderer.studio-collection-boho .studio-hero.studio-hero-cinema .studio-hero-type h1 {
+ line-height: 1.16;
+ font-weight: 400;
+ color: #fff8e9;
+ -webkit-text-stroke: .055em #302116;
+ text-shadow: 0 1px 2px #302116, 0 3px 12px #302116a6;
+}
+.studio-renderer.studio-collection-boho .studio-hero-date {
+ gap: .25em;
+}
+.studio-renderer.studio-collection-boho .studio-kind-text,
+.studio-renderer.studio-collection-boho .studio-kind-closing {
+ min-height: clamp(320px, 55svh, 570px);
+}
+.studio-collection-boho .studio-hero-cta,
+.studio-collection-boho .studio-venue-tile a {
+ border-radius: 0;
+ letter-spacing: .1em;
+}
+.studio-collection-boho .studio-venue-chapter {
+ border-block: 1px solid #ab8e6e40;
+}
+.studio-public-site .studio-public-rsvp.studio-rsvp-boho form {
+ border-radius: 3px;
+ border-color: #bc9d78;
+}

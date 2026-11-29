@@ -1,13 +1,13 @@
 import {baptismModel,baptismStyles} from './baptism-models';
 import {sanitizeOnlinePhoto,type OnlinePhoto} from './online-invitation-photos';
-import {defaultMedia,isDemoMedia,type DemoMediaKey} from './studio-demo-media';
+import {bohoModelIndex,defaultMedia,isDemoMedia,type DemoMediaKey} from './studio-demo-media';
 export const kinds=['cover','text','family','countdown','location','schedule','photo','gallery','divider','rsvp','faq','dresscode','accommodation','closing'] as const;
 export type Kind=typeof kinds[number];
-export const templateStyles=["classic","editorial","botanical","cinema","romantic","terracotta","champagne","royal","cloud","star","pop","disco","lemon","postcard","peach","picnic","bold","sunset","candy","confetti",...baptismStyles] as const;
+export const templateStyles=["classic","editorial","botanical","cinema","romantic","terracotta","champagne","royal","cloud","star","pop","disco","lemon","postcard","peach","picnic","bold","sunset","candy","confetti","boho",...baptismStyles] as const;
 export type Block={templateStyle?:typeof templateStyles[number];visualStyle?:'pop'|'disco'|'lemon'|'postcard'|'peach'|'picnic'|'bold'|'sunset'|'candy'|'confetti';id:string;kind:Kind;title:string;text:string;background:string;color:string;align:'left'|'center'|'right';size:number;padding:number;font:string;hidden?:boolean;layout?:'stack'|'framed'|'split'|'reverse';border?:boolean;radius?:number;letterSpacing?:number;ornament?:'none'|'floral'|'stars'|'line'|'heart';photoMode?:'none'|'inline'|'background';overlay?:number;animation?:'none'|'fade';headingSize?:number;gradient?:string;photos?:string[];onlinePhotos?:OnlinePhoto[];demoPhotos?:DemoMediaKey[];originalDemoPhotos?:DemoMediaKey[];headingFont?:string;photoPosition?:number;galleryColumns?:2|3;venueDetails?:{venue:string;address:string;date:string;time:string}};
 export type RsvpQuestion={id:string;label:string;kind:'yesno'|'text';required:boolean};
 export type StudioDocument={version:1;blocks:Block[];progress?:{step:number;completed:number[]};rsvp?:{enabled:boolean;title:string;description:string;maxGuests:number;notes:boolean;questions?:RsvpQuestion[]}};
-export const palettes=[['Timeless','#fffaf0','#59432e'],['Editorial','#ffffff','#222222'],['Botanical','#e9efe3','#385344'],['Midnight','#18283e','#e9d4a4'],['Romance','#f9e8eb','#794456'],['Terracotta','#f5e4d8','#8c4937'],['Champagne','#f4ead7','#80613e'],['Royal','#55263c','#f5dca8'],['Cloud','#eaf2fa','#385575'],['Little star','#fff4dc','#82602e'],["Pop Love","#ffe1eb","#84204b"],["Disco Fever","#e5d9ff","#39236e"],["Lemon Party","#fff3a6","#34562b"],["Postcard","#e5f1ff","#244e80"],["Peach Club","#ffe0cb","#843c29"],["Garden Picnic","#e5f2ce","#34552c"],["Bold Type","#f7f5ef","#202020"],["Retro Sunset","#ffd8a9","#7b3040"],["Candy Hearts","#e8e1ff","#553780"],["Confetti","#d8f5ef","#15584f"]] as const;
+export const palettes=[['Timeless','#fffaf0','#59432e'],['Editorial','#ffffff','#222222'],['Botanical','#e9efe3','#385344'],['Midnight','#18283e','#e9d4a4'],['Romance','#f9e8eb','#794456'],['Terracotta','#f5e4d8','#8c4937'],['Champagne','#f4ead7','#80613e'],['Royal','#55263c','#f5dca8'],['Cloud','#eaf2fa','#385575'],['Little star','#fff4dc','#82602e'],["Pop Love","#ffe1eb","#84204b"],["Disco Fever","#e5d9ff","#39236e"],["Lemon Party","#fff3a6","#34562b"],["Postcard","#e5f1ff","#244e80"],["Peach Club","#ffe0cb","#843c29"],["Garden Picnic","#e5f2ce","#34552c"],["Bold Type","#f7f5ef","#202020"],["Retro Sunset","#ffd8a9","#7b3040"],["Candy Hearts","#e8e1ff","#553780"],["Confetti","#d8f5ef","#15584f"],["Boho Aurea","#f5ead8","#403023"]] as const;
 export const labels:Record<Kind,string>={cover:'Copertă',text:'Text personalizat',family:'Familie',countdown:'Numărătoare inversă',location:'Locație',schedule:'Program',photo:'Fotografie',gallery:'Galerie foto',divider:'Separator',rsvp:'Confirmare',faq:'Întrebări frecvente',dresscode:'Dress code',accommodation:'Cazare',closing:'Mesaj final'};
 export function block(kind:Kind,id:string,bg='#fffaf0',color='#59432e'):Block{return {id,kind,title:kind==='cover'||kind==='divider'?'':labels[kind],text:'',background:bg,color,align:'center',size:100,padding:40,font:'Georgia'};}
 const modernStyles=[{"accent":["#84204b","#fff2a8"],"font":"Montserrat","ornament":"heart","style":"pop"},{"accent":["#39236e","#e5d9ff"],"font":"Arial","ornament":"stars","style":"disco"},{"accent":["#34562b","#fff3a6"],"font":"DM Serif Display","ornament":"line","style":"lemon"},{"accent":["#244e80","#fff7e7"],"font":"Courier New","ornament":"line","style":"postcard"},{"accent":["#843c29","#ffe0cb"],"font":"Montserrat","ornament":"heart","style":"peach"},{"accent":["#34552c","#f9f4d8"],"font":"Georgia","ornament":"floral","style":"picnic"},{"accent":["#202020","#f7f5ef"],"font":"Arial","ornament":"none","style":"bold"},{"accent":["#7b3040","#ffd8a9"],"font":"DM Serif Display","ornament":"line","style":"sunset"},{"accent":["#553780","#ffe6ef"],"font":"Montserrat","ornament":"heart","style":"candy"},{"accent":["#15584f","#fff0ce"],"font":"Trebuchet MS","ornament":"stars","style":"confetti"}] as const;
@@ -43,8 +43,36 @@ function baptismTemplate(index: number): StudioDocument {
  };
 }
 
+function bohoTemplate():StudioDocument {
+ const sections:Kind[]=['cover','text','family','location','countdown','closing','rsvp'];
+ return {
+  version:1,
+  rsvp:{enabled:true,title:'Te așteptăm alături de noi',description:'Spune-ne dacă vei fi alături de noi la nuntă și câte persoane veți fi.',maxGuests:20,notes:true},
+  blocks:sections.map((kind,index)=>{
+   const dark=kind==='cover'||kind==='closing';
+   const photos=defaultMedia(bohoModelIndex,kind,false);
+   const titles:Partial<Record<Kind,string>>={text:'Povestea noastră',family:'Alături de noi',location:'Unde ne întâlnim',countdown:'Până ne revedem',closing:'Ne vedem la sărbătoare',rsvp:'Confirmă participarea'};
+   const messages:Partial<Record<Kind,string>>={
+    cover:'O seară de vară pentru povestea noastră.',
+    text:'Cele mai frumoase amintiri încep când suntem împreună. Vă invităm să sărbătorim alături de oamenii care ne sunt aproape.',
+    closing:'Vă așteptăm la o seară de sărbătoare, cu muzică și conversații până târziu.',
+    rsvp:'Ne-ar bucura să știm dacă ne poți fi alături.',
+   };
+   return {
+    ...block(kind,kind+index,dark?'#2d2117':kind==='countdown'?'#eadbc1':'#fbf4e8',dark?'#fff5e1':'#403023'),
+    templateStyle:'boho',font:'Lora',headingFont:kind==='cover'?'Great Vibes':'Cormorant Garamond',
+    title:titles[kind]||'',text:messages[kind]||'',
+    photoMode:photos.length?'background':'none',demoPhotos:photos,originalDemoPhotos:photos,overlay:dark?72:79,
+    layout:'stack',headingSize:kind==='cover'?170:118,padding:kind==='cover'?86:64,
+    ornament:kind==='cover'||kind==='closing'?'line':'none',animation:'fade',
+   };
+  }),
+ };
+}
+
 export function template(index=0,baptism=false):StudioDocument{
  if(baptism)return baptismTemplate(index);
+ if(index===bohoModelIndex)return bohoTemplate();
  const modern=modernStyles[index-10];const p=palettes[index]||palettes[0];const structures:Kind[][]=[['cover','text','family','countdown','location','schedule','rsvp','closing'],['cover','text','location','gallery','rsvp'],['cover','family','text','countdown','location','gallery','rsvp','closing'],['cover','countdown','schedule','location','rsvp'],['cover','text','gallery','family','location','rsvp','closing'],['cover','text','location','schedule','gallery','rsvp'],['cover','divider','family','countdown','location','rsvp','closing'],['cover','family','schedule','location','rsvp','closing'],['cover','text','family','gallery','location','rsvp'],['cover','countdown','text','family','location','rsvp','closing']];
  const accents=[['#34483e','#fffaf0'],['#222222','#ffffff'],['#385344','#f5f4e9'],['#e9d4a4','#18283e'],['#794456','#fff5f4'],['#8c4937','#fff4e8'],['#80613e','#fffaf0'],['#f5dca8','#55263c'],['#385575','#f6fbff'],['#82602e','#fffdf4']];
  const a=modern?.accent||accents[index]||accents[0];const titles:Partial<Record<Kind,string>>={text:'Povestea noastră',family:'Alături de noi',countdown:'Până la ziua cea mare',location:'Unde ne întâlnim',schedule:'Programul zilei',gallery:'Momentele noastre',rsvp:'Vei fi alături de noi?',closing:'Cu drag'};
