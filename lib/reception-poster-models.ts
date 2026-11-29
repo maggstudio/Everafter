@@ -2,7 +2,7 @@ import {baptismModels} from './baptism-models';
 import {coverHeadingFont,palettes,template} from './invitation-studio';
 import {coverPhotoSources,demoUrl} from './studio-demo-media';
 
-const plainModels=[
+const plainModels:ReceptionPosterModel[]=[
  {id:'classic',name:'Classic Gold',paper:'#fffaf0',ink:'#70563d',line:'#c5a675',ornament:'✦'},
  {id:'botanical',name:'Botanical',paper:'#f3f7ef',ink:'#365844',line:'#829b79',ornament:'❧'},
  {id:'modern',name:'Minimal',paper:'#ffffff',ink:'#202020',line:'#777777',ornament:'—'},
@@ -35,6 +35,6 @@ function invitationModels(baptism:boolean):ReceptionPosterModel[]{
 const weddingPosters=[...invitationModels(false),...plainModels];
 const baptismPosters=[...invitationModels(true),...plainModels];
 
-export function receptionPosterModels(baptism:boolean){
+export function receptionPosterModels(baptism:boolean):readonly ReceptionPosterModel[]{
  return baptism?baptismPosters:weddingPosters;
 }
