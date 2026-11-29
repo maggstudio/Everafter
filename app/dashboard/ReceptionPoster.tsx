@@ -84,7 +84,7 @@ function PosterArtwork({model,heading,names,date,instruction,qr,photo,font,ink,p
 }
 
 function Easel({children}:{children:ReactNode}){
- return <div className={styles.easel}><div className={styles.board}>{children}</div></div>;
+ return <div className={styles.easel} style={{backgroundImage:"url('/reception/easel-preview.webp')"}}><div className={styles.board}>{children}</div></div>;
 }
 
 export default function ReceptionPoster({qr,wedding,onSelectModel}:{qr:string;wedding:Wedding;onSelectModel?:(id:string)=>void}){
@@ -129,9 +129,10 @@ export default function ReceptionPoster({qr,wedding,onSelectModel}:{qr:string;we
   doc.head.append(css);
   document.querySelectorAll('link[id^="wedly-invitation-font-"],link[href*="boho"]').forEach(link=>doc.head.append(doc.importNode(link,true)));
   const clone=doc.importNode(artwork,true);
+  const sources=artwork.querySelectorAll('img');
   const images=Array.from(clone.querySelectorAll('img'));
   images.forEach((img,index)=>{
-   const source=artwork.querySelectorAll('img')[index];
+   const source=sources[index];
    img.src=source.currentSrc||source.src;
    img.loading='eager';
   });
