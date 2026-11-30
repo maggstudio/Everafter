@@ -14,6 +14,14 @@ export const baptismModels = [
  {"id":"baptism-airplane","group":"băieți","name":"Micul aviator","description":"Avioane de jucărie, nori albi și detalii în albastru deschis.","paper":"#edf6fc","ink":"#203c60","accent":"#d8eaf7","weddingStyleIndex":21},
  {"id":"baptism-blue-bear","group":"băieți","name":"Ursuleți în bleu","description":"Ursuleți albaștri de pluș, catifea și in în nuanțe de crem.","paper":"#eef5f9","ink":"#294b65","accent":"#dcecf4","weddingStyleIndex":21},
  {"id":"baptism-lion","group":"băieți","name":"Micul leu","description":"Un leuț de pluș și frunze în tonuri de miere și salvie.","paper":"#f8f3e5","ink":"#5a4129","accent":"#eddfbd","weddingStyleIndex":21},
+ {"id":"baptism-giraffe","group":"toți copiii","name":"Girafa dintre frunze","description":"Girafă de pluș, frunze de eucalipt și in în nuanțe de caramel.","paper":"#fbf3e6","ink":"#574230","accent":"#ebddc6","weddingStyleIndex":21},
+ {"id":"baptism-carousel","group":"fetițe","name":"Carusel de poveste","description":"Căluți de lemn, roz pudrat și accente aurii de carusel vintage.","paper":"#fff2ef","ink":"#6c3b48","accent":"#f5dfe4","weddingStyleIndex":21},
+ {"id":"baptism-gold","group":"toți copiii","name":"Gold","description":"Fundal ivoire, trandafiri albi și reflexii aurii discrete.","paper":"#fff6e8","ink":"#614623","accent":"#f0e1c5","weddingStyleIndex":21},
+ {"id":"baptism-silver","group":"toți copiii","name":"Silver","description":"Mătase sidefie, ornamente argintii și nuanțe de albastru rece.","paper":"#f0f5fa","ink":"#34475a","accent":"#dce6ee","weddingStyleIndex":21},
+ {"id":"baptism-hearts","group":"fetițe","name":"Inimi de catifea","description":"Inimi în roz prăfuit, flori crem și texturi moi.","paper":"#fff0f3","ink":"#733d54","accent":"#f5dce6","weddingStyleIndex":21},
+ {"id":"baptism-honey-bear","group":"toți copiii","name":"Ursulețul cu miere","description":"Un ursuleț auriu, un borcan cu miere și flori de pădure.","paper":"#fff6e1","ink":"#5f4527","accent":"#f4e1b8","weddingStyleIndex":21},
+ {"id":"baptism-dinosaurs","group":"băieți","name":"Micii dinozauri","description":"Dinozauri de pluș în verde salvie, ferigi și detalii în ivoire.","paper":"#f1f7ee","ink":"#365243","accent":"#dbead9","weddingStyleIndex":21},
+ {"id":"baptism-angels","group":"toți copiii","name":"Îngerași","description":"Aripi albe, steluțe aurii și mătase în nuanțe de nor.","paper":"#fff9ef","ink":"#55473e","accent":"#efe4d3","weddingStyleIndex":21},
 ] as const;
 
 const editorialDetails = {
@@ -26,6 +34,14 @@ const editorialDetails = {
  'baptism-airplane': {"font":"Patrick Hand","intro":"Ne pregătim de decolare","message":"Vă așteptăm la bord pentru o zi petrecută cu familia și prietenii, de la botez până la petrecere.","closing":"Bun venit la bord!","cover":"Următoarea oprire: botezul."},
  'baptism-blue-bear': {"font":"DynaPuff","intro":"O zi cu îmbrățișări","message":"Vă așteptăm alături de noi să sărbătorim botezul, cu bucurii mici și îmbrățișări mari.","closing":"Ne vedem la sărbătoare!","cover":"O zi moale ca o îmbrățișare."},
  'baptism-lion': {"font":"Bree Serif","intro":"O aventură pe meleaguri aurii","message":"Vă invităm să sărbătorim împreună începutul aventurii micului nostru leu.","closing":"Ne vedem la petrecere!","cover":"Începe aventura micului leu."},
+ 'baptism-giraffe': {"font":"Bree Serif","intro":"O aventură cu gâtul lung","message":"Vă invităm să ne fiți alături la botez și să petrecem o zi cu zâmbete, îmbrățișări și oameni dragi.","closing":"Ne vedem la sărbătoare!","cover":"O zi de poveste printre frunze."},
+ 'baptism-carousel': {"font":"Great Vibes","intro":"O tură de carusel împreună","message":"Ne-ar bucura să sărbătorim botezul împreună, cu muzică, zâmbete și amintiri frumoase.","closing":"Cu drag, până ne vedem!","cover":"Se învârte caruselul sărbătorii."},
+ 'baptism-gold': {"font":"Cormorant Garamond","intro":"O zi în lumină caldă","message":"Vă invităm la botez, să sărbătorim împreună acest moment drag familiei noastre.","closing":"Vă așteptăm cu drag","cover":"O zi cu sclipiri aurii."},
+ 'baptism-silver': {"font":"Playfair Display","intro":"O sărbătoare în nuanțe de argint","message":"Vă așteptăm să ne fiți alături la botez și să creăm împreună amintiri frumoase.","closing":"Ne vedem la botez","cover":"O zi în lumini sidefii."},
+ 'baptism-hearts': {"font":"DynaPuff","intro":"Inimioare și îmbrățișări","message":"Vă invităm să sărbătorim botezul alături de cei pe care îi purtăm în inimă.","closing":"Vă așteptăm cu inimile deschise!","cover":"O inimă mică, o bucurie mare."},
+ 'baptism-honey-bear': {"font":"Patrick Hand","intro":"O zi dulce în pădure","message":"Ursulețul a pregătit o sărbătoare cu soare, miere și oameni dragi. Vă așteptăm să petrecem împreună după botez.","closing":"Ne vedem la sărbătoare!","cover":"O zi dulce ca mierea."},
+ 'baptism-dinosaurs': {"font":"DynaPuff","intro":"Începe aventura dinozaurilor","message":"Vă așteptăm alături de noi la botez, apoi la o petrecere cu dinozauri blânzi și multe zâmbete.","closing":"Ne vedem printre ferigi!","cover":"Pași mici de dinozaur, bucurie mare."},
+ 'baptism-angels': {"font":"Great Vibes","intro":"O zi cu lumină și bucurie","message":"Vă invităm să ne fiți alături la botez și să împărtășim liniștea și bucuria acestei zile.","closing":"Cu drag, vă așteptăm","cover":"O sărbătoare ca într-un nor de lumină."},
 } as const;
 
 export function baptismEditorial(id?:string){
