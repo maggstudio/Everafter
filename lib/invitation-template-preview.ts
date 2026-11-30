@@ -1,4 +1,5 @@
 import type {StudioContext} from '../app/components/InvitationRenderer';
+import {baptismModel} from './baptism-models';
 import {defaultWedding,type Wedding} from './demo';
 import {prepareVenues} from './event-venues';
 import {autumnModelIndex,summerModelIndex} from './studio-demo-media';
@@ -21,11 +22,12 @@ export function templatePreview(index:number,baptism:boolean):{doc:StudioDocumen
  const family=baptism
   ? [{label:'Părinții',names:'Elena și Radu Stoica'},{label:'Nașii',names:'Mara și Victor Dobre'},{label:'Bunicii',names:'Ioana și Mihai Stoica | Ana și Dan Marin'}]
   : [{label:'Părinții miresei',names:'Ioana și Mihai Petrescu'},{label:'Părinții mirelui',names:'Ana și Dan Ionescu'},{label:'Nașii',names:'Mara și Victor Dobre'}];
+ const sampleChild=baptism&&baptismModel(index).group==='fetițe'?'Sofia':'Luca';
  const context:StudioContext={
-  eventName:baptism?'Botezul lui Luca':'Irina & Matei',
+  eventName:baptism?'Botezul lui '+sampleChild:'Irina & Matei',
   date:new Intl.DateTimeFormat('ro-RO',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(isoDate+'T12:00:00Z')),
   isoDate,city,time:'18:00',location:'Grădina de la Poalele Tâmpei',family,
-  headline:baptism?'Vă invităm la botezul lui Luca.':'Vă invităm să sărbătorim împreună.',
+  headline:baptism?'Vă invităm la botezul lui '+sampleChild+'.':'Vă invităm să sărbătorim împreună.',
   message:baptism?'Vă așteptăm cu drag să sărbătorim botezul în familie.':'Ne-ar bucura să fim împreună în ziua nunții.',
   guest:'Alex Popescu',
  };
