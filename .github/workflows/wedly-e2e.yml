@@ -1,0 +1,55 @@
+name: Verificări Wedly
+on:
+  push:
+    branches: [main, qa/wedly-e2e]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      staging:
+        description: Rulează și verificările autentificate
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raport-wedly-playwright
+          path: playwright-report/
+          if-no-files-found: ignore
+  staging:
+    if: github.event_name == 'workflow_dispatch' && inputs.staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: wedly-test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:staging
+        env:
+          WEDLY_STAGING_URL: ${{ vars.WEDLY_STAGING_URL }}
+          WEDLY_TEST_WEDDING: ${{ vars.WEDLY_TEST_WEDDING }}
+          WEDLY_TEST_BAPTISM: ${{ vars.WEDLY_TEST_BAPTISM }}
+          WEDLY_TEST_EMAIL: ${{ secrets.WEDLY_TEST_EMAIL }}
+          WEDLY_TEST_PASSWORD: ${{ secrets.WEDLY_TEST_PASSWORD }}

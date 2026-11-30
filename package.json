@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "node scripts/catalog-invitation-photos.mjs && next dev",
     "build": "node scripts/catalog-invitation-photos.mjs && next build",
-    "start": "next start"
+    "start": "next start",
+    "test:e2e": "playwright test --project=public-desktop --project=public-mobile --project=catalog",
+    "test:e2e:staging": "WEDLY_E2E_STAGING=1 playwright test --project=staging"
   },
   "dependencies": {
     "next": "^15.3.0",
@@ -22,6 +24,7 @@
     "@types/react": "^19.0.0",
     "@types/node": "^22.0.0",
     "@types/web-push": "^3.6.4",
-    "@types/qrcode": "^1.5.5"
+    "@types/qrcode": "^1.5.5",
+    "@playwright/test": "^1.56.1"
   }
 }
