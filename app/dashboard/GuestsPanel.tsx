@@ -3,6 +3,8 @@ import ResetFilters from '../components/ResetFilters';
 import FormModal from '../components/FormModal';
 import {useEffect,useState} from 'react';
 import {useStore} from '../../lib/store';
+import {useCurrentPlan} from '../components/EventPlans';
+import {planAllows} from '../../lib/event-plans';
 import RsvpPanel from './RsvpPanel';
 
 import {useRsvpSync} from './useRsvpSync';
@@ -14,7 +16,9 @@ type Form={name:string;status:Guest['status'];group:string;partySize:string;phon
 const empty:Form={name:'',status:'asteptare',group:'Altele',partySize:'1',phone:'',notes:''};
 export default function GuestsPanel({quickAdd=0}:{quickAdd?:number}){
  const {data,setData,can,weddingId}=useStore();
- const {rows:rsvpRows,error:rsvpError,refresh:refreshRsvp}=useRsvpSync(weddingId,can('guests','read'));
+ const plan=useCurrentPlan(weddingId)?.plan;
+ const canRsvp=!!plan&&planAllows(plan,'guest_rsvp');
+ const {rows:rsvpRows,error:rsvpError,refresh:refreshRsvp}=useRsvpSync(weddingId,canRsvp&&can('guests','read'));
  const rsvpReplies=Object.fromEntries(rsvpRows.map(r=>[r.guest_id,r]));
  const effectiveStatus=(g:Guest):Guest['status']=>{const r=rsvpReplies[g.id];return r?.responded_at&&(r.status==='confirmat'||r.status==='refuzat')?r.status as Guest['status']:g.status};
  const effectiveSize=(g:Guest)=>{const r=rsvpReplies[g.id];return r?.responded_at&&r.status==='confirmat'?r.party_size:Math.max(1,Number.isFinite(g.partySize)?g.partySize!:1)};

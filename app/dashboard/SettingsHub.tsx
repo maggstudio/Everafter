@@ -2,6 +2,7 @@
 import {useEffect,useState,type ReactNode} from 'react';
 import Link from 'next/link';
 import {CalendarDays,Settings2,Users,Bell,Palette,History,ShieldCheck,MessageCircle,ChartNoAxesCombined,LogOut,ChevronRight,ArrowLeft,type LucideIcon} from 'lucide-react';
+import {EventPlanGate} from '../components/EventPlans';
 import FormModal from '../components/FormModal';
 import EventsContent from '../events/EventsContent';
 import AccountProfile from '../components/AccountProfile';
@@ -27,7 +28,7 @@ export default function SettingsHub({weddingId,platformAdmin,notifications,onLog
  <Group title="Evenimentul meu" description="Gestionează evenimentele și persoanele implicate.">
  <Item icon={CalendarDays} title="Evenimentele mele" description="Schimbă sau gestionează evenimentele" onClick={()=>setDetail("events")}/>
  <Item icon={Settings2} title="Configurarea evenimentului" description="Date, buget și detalii" href={contextual('/setup')}/>
- <Item icon={Users} title="Echipa și accesul" description="Colaboratori și permisiuni" href={contextual('/team')}/>
+ {weddingId&&<Item icon={Settings2} title="Pachetul evenimentului" description="Compară pachetele și opțiunile de upgrade" href={'/pachete?wedding='+encodeURIComponent(weddingId)}/>}<Item icon={Users} title="Echipa și accesul" description="Colaboratori și permisiuni" href={contextual('/team')}/>
  </Group>
  <Group title="Preferințe personale" description="Personalizează experiența WEDLY.">
  <Item icon={Bell} title="Notificări push" description="Alerte, rezumate și interval de liniște" onClick={()=>setDetail('notifications')}/>
@@ -41,5 +42,5 @@ export default function SettingsHub({weddingId,platformAdmin,notifications,onLog
  <Item icon={MessageCircle} title="Contact și suport" description="Întrebări, sugestii și feedback" href={contextual("/contact")}/>
  {platformAdmin&&<Item icon={ChartNoAxesCombined} title="Monitorizare WEDLY" description="Administrarea platformei" href="/admin"/>}
  </Group>
- </div>{detail&&<FormModal title={detail==='events'?'Evenimentele mele':detail==='notifications'?'Notificări push':detail==='appearance'?'Aspectul aplicației':'Jurnal de activitate'} onClose={()=>setDetail(null)}>{detail==='events'?<EventsContent embedded/>:detail==='notifications'?<NotificationSettingsPanel/>:detail==='appearance'?<ThemeSettings/>:<section className="panel"><p>Urmărește modificările recente din eveniment.</p><ActivityLog key={weddingId}/></section>}</FormModal>}</section>
+ </div>{detail&&<FormModal title={detail==='events'?'Evenimentele mele':detail==='notifications'?'Notificări push':detail==='appearance'?'Aspectul aplicației':'Jurnal de activitate'} onClose={()=>setDetail(null)}>{detail==='events'?<EventsContent embedded/>:detail==='notifications'?<EventPlanGate feature="push" weddingId={weddingId??null}><NotificationSettingsPanel/></EventPlanGate>:detail==='appearance'?<ThemeSettings/>:<section className="panel"><p>Urmărește modificările recente din eveniment.</p><EventPlanGate feature="activity" weddingId={weddingId??null}><ActivityLog key={weddingId}/></EventPlanGate></section>}</FormModal>}</section>
 }

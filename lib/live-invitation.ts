@@ -1,3 +1,4 @@
+import {publicEventFeatureAllowed} from './plan-server';
 import {syncVenues} from './event-venues';
 import {sanitizeStudio} from './invitation-studio';
 import {createClient} from '@supabase/supabase-js';
@@ -9,6 +10,7 @@ export async function liveInvitation(token:string){
  const {data:active,error}=await client.rpc('rsvp_view',{p_token:token});if(error||!active)return null;
  const admin=createClient(url,key,{auth:{persistSession:false}});
  const {data,error:err}=await admin.rpc('wedly_public_invitation_context',{p_token:token});if(err||!data?.wedding)return null;
+ if(!await publicEventFeatureAllowed(admin,data.weddingId,'invitations'))return null;
  const w=data.wedding as Wedding,d=w.invitationDesign,b=w.eventType==='baptism';
  if(!d?.studio&&d?.configured===false)return null;
  const family:{label:string;names:string}[]=[];

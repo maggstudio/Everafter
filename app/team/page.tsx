@@ -4,6 +4,7 @@ import FormModal from '../components/FormModal';
 import {EventSidebar} from '../components/EventNavigation';
 import EventMobileNav from '../components/EventMobileNav';
 import {useRouter} from 'next/navigation';
+import {EventPlanGate} from '../components/EventPlans';
 import LegalGate from '../components/LegalGate';
 import BrandLogo from '../components/BrandLogo';
 import Link from 'next/link';import AuthLoading from '../components/AuthLoading';import {useEffect,useState} from 'react';import {useStore,type Module,type Permissions,type Member} from '../../lib/store';import {supabase} from '../../lib/supabase';
@@ -55,4 +56,4 @@ function Audit({weddingId,identities}:{weddingId:string|null;identities:Record<s
 function MemberEditor({member,identity,owner,onSave,onRevoke}:{member:Member;identity:string;owner:boolean;onSave:(p:Permissions)=>void;onRevoke:()=>void}){
  const [p,setP]=useState<Permissions>(member.permissions||{});useEffect(()=>{setP(member.permissions||{})},[member.user_id,member.permissions]);return <section className="panel"><b>{identity}</b><div><small>{member.role==='owner'?'Proprietar':member.role==='partner'?'Partener':member.role==='collaborator'?'Colaborator':'Organizator evenimente'} · {member.status}</small></div>{owner&&member.role!=='owner'&&<details className="clean-permissions"><summary>Configurează permisiunile</summary>{modules.map(m=><div className="list-row" key={m}><span>{labels[m]}</span><div className="row-controls"><label>Vezi <input type="checkbox" checked={!!p[m]?.read} onChange={e=>setP(v=>({...v,[m]:{...v[m],read:e.target.checked,write:e.target.checked?v[m]?.write||false:false}}))}/></label><label>Editezi <input type="checkbox" checked={!!p[m]?.write} onChange={e=>setP(v=>({...v,[m]:{...v[m],write:e.target.checked,read:e.target.checked?true:v[m]?.read||false}}))}/></label></div></div>)}<button className="button" onClick={()=>onSave(p)}>Salvează permisiunile</button> <button onClick={onRevoke}>Revocă accesul</button></details>}</section>}
 
-export default function Team(){const {ready,weddingId,isOwner,saveStatus}=useStore();if(!ready)return <AuthLoading message={saveStatus}/>;return <LegalGate weddingId={weddingId} owner={isOwner}><TeamContent/></LegalGate>}
+export default function Team(){const {ready,weddingId,isOwner,saveStatus}=useStore();if(!ready)return <AuthLoading message={saveStatus}/>;return <LegalGate weddingId={weddingId} owner={isOwner}><EventPlanGate feature="team" weddingId={weddingId}><TeamContent/></EventPlanGate></LegalGate>}

@@ -1,4 +1,6 @@
 'use client';
+import {UpgradeNotice,useCurrentPlan} from '../components/EventPlans';
+import {planAllows,type PlanFeature} from '../../lib/event-plans';
 import {MoreVertical, Users, Send, Pencil, Trash2, X, Link2, Copy, Share2, Mail, Instagram, LoaderCircle, MessageCircle} from 'lucide-react';
 import {useEffect,useState,useRef} from 'react';
 import FormModal from '../components/FormModal';
@@ -30,12 +32,19 @@ export default function RsvpPanel({guests,onEdit,onDelete,effectiveStatus,effect
  useEffect(()=>{const dialog=dialogRef.current;if(selected&&dialog&&!dialog.open)dialog.showModal();else if(!selected&&dialog?.open)dialog.close()},[selected,expanded]);
  function closeDetail(){if(busy)return;setExpanded(null);setMessage('');requestAnimationFrame(()=>opener.current?.focus())}
  const writable=can('guests','write');
+ const plan=useCurrentPlan(weddingId)?.plan;
+ const blockedSharing=(['guest_rsvp','invitations','personal_sharing'] as const).find(feature=>!plan||!planAllows(plan,feature));
+ const canShare=!blockedSharing;
+ const canSendReminder=canShare&&!!plan&&planAllows(plan,'advanced_reminders');
+ const [upgrade,setUpgrade]=useState<PlanFeature|null>(null);
  const rowMap=new Map(rows.map(r=>[r.guest_id,r]));
  const canRemind=(g:Guest)=>effectiveStatus(g)==='asteptare'&&isActiveInvitation(rowMap.get(g.id));
  const reminderCount=guests.filter(canRemind).length;
  const visibleGuests=remindersOnly&&writable?guests.filter(canRemind):guests;
 
  function openInvitation(g:Guest,forReminder:boolean){
+  if(blockedSharing){setActions(null);setUpgrade(blockedSharing);return;}
+  if(forReminder&&!canSendReminder){setActions(null);setUpgrade('advanced_reminders');return;}
   setActions(null);
   setMessage('');
   setExpanded(g.id);
@@ -52,7 +61,7 @@ export default function RsvpPanel({guests,onEdit,onDelete,effectiveStatus,effect
 
  useEffect(()=>{setLinks({});setExpanded(null);setRemindersOnly(false);setReminder(null);setActions(null);},[weddingId,ready]);
  async function issue(g:Guest){
-  if(!supabase||!weddingId||!writable||busy)return;
+  if(!supabase||!weddingId||!writable||busy||!canShare)return;
   setBusy(true);setMessage('');setLinks(p=>{const next={...p};delete next[g.id];return next});
   try{
    const {data:token,error}=await supabase.rpc('rsvp_share_link',{p_wedding:weddingId,p_guest_id:g.id,p_guest_name:g.name});
@@ -88,7 +97,8 @@ export default function RsvpPanel({guests,onEdit,onDelete,effectiveStatus,effect
  const responseLabel=(g:Guest,r?:RecordRow)=>{if(r?.responded_at)return r.status==='confirmat'?'Confirmat online':r.status==='refuzat'?'Refuzat online':'Răspuns primit';const status=effectiveStatus(g);return status==='confirmat'?'Confirmat manual':status==='refuzat'?'Refuzat manual':'În așteptare'};
  return <div className="guest-unified-list">
  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,margin:'12px 0'}}><strong>{visibleGuests.length} invitați / grupuri</strong>
- {writable&&<button type="button" className="button secondary" aria-pressed={remindersOnly} disabled={!remindersOnly&&reminderCount===0} onClick={()=>setRemindersOnly(v=>!v)}>
+ {upgrade&&weddingId&&<FormModal title="Upgrade pachet" onClose={()=>setUpgrade(null)}><UpgradeNotice feature={upgrade} weddingId={weddingId}/></FormModal>}
+ {writable&&<button type="button" className="button secondary" aria-pressed={remindersOnly} disabled={canSendReminder&&!remindersOnly&&reminderCount===0} onClick={()=>canSendReminder?setRemindersOnly(v=>!v):setUpgrade(blockedSharing||'advanced_reminders')}>
  <MessageCircle size={16}/> Reamintiri WhatsApp ({reminderCount})
  </button>}</div>
  {remindersOnly&&writable&&<p className="hint">{reminderCount?'Invitați cu link activ care încă nu au răspuns.':'Niciun invitat cu link activ și fără răspuns pentru filtrele selectate.'}</p>}

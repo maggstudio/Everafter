@@ -1,3 +1,4 @@
+import {publicEventFeatureAllowed} from '../../../lib/plan-server';
 import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 import {createHash,createHmac} from 'node:crypto';
@@ -18,6 +19,7 @@ export async function POST(req:NextRequest){
  if(w.error){console.error('Reception event lookup failed',{code:w.error.code,message:w.error.message});return json({error:'Evenimentul nu poate fi încărcat. Cod diagnostic: '+(w.error.code||'DB_UNKNOWN')},503);}
  const event=w.data?.content as Wedding|undefined;const config=event?.reception;
  if(!event||!config?.enabled||config.token!==b.token)return json({error:'Recepția nu este activă.'},404);
+ if(!await publicEventFeatureAllowed(db,b.event,'reception'))return json({error:'Recepția nu este activă.'},404);
  const now=new Date().toISOString();if(config.from&&now<config.from||config.until&&now>config.until)return json({error:'Recepția nu este activă în acest moment.'},404);
  const info={title:event.eventType==='baptism'?(event.childName||'Botez'):[event.first,event.second].join(' & '),date:event.date,message:config.message,accent:config.accent,theme:config.theme||'classic',font:config.font||'elegant'};
  if(b.action!=='arrival'&&(typeof b.query!=='string'||!b.query.trim()))return json({info,results:[]});

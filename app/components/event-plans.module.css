@@ -1,0 +1,8 @@
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-block:16px}
+.card{display:flex;flex-direction:column;min-width:0;padding:20px;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 22%,transparent);border-radius:18px}
+.card[data-selected=true]{outline:2px solid #aa6994;outline-offset:1px;background:color-mix(in srgb,#aa6994 12%,transparent)}
+.card h3,.price{margin:0}.price{font-size:1.55rem;font-weight:700}.price small{font-size:.77rem;font-weight:400}
+.card ul{list-style:none;padding:0;display:grid;gap:8px;margin:16px 0}.card li{display:flex;gap:6px;align-items:baseline;font-size:.92rem}.card li small{margin-left:auto;white-space:nowrap;font-size:.68rem}
+.added{background:color-mix(in srgb,#aa6994 17%,transparent);padding:4px 6px;border-radius:6px;font-weight:650}
+.card button{margin-top:auto;white-space:normal}
+@media(max-width:750px){.grid{grid-template-columns:1fr}}
