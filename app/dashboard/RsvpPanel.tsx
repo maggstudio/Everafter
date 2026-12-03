@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {UpgradeNotice,useCurrentPlan} from '../components/EventPlans';
 import {planAllows,type PlanFeature} from '../../lib/event-plans';
 import {MoreVertical, Users, Send, Pencil, Trash2, X, Link2, Copy, Share2, Mail, Instagram, LoaderCircle, MessageCircle} from 'lucide-react';
@@ -33,8 +34,10 @@ export default function RsvpPanel({guests,onEdit,onDelete,effectiveStatus,effect
  function closeDetail(){if(busy)return;setExpanded(null);setMessage('');requestAnimationFrame(()=>opener.current?.focus())}
  const writable=can('guests','write');
  const plan=useCurrentPlan(weddingId)?.plan;
- const blockedSharing=(['guest_rsvp','invitations','personal_sharing'] as const).find(feature=>!plan||!planAllows(plan,feature));
+ const blockedSharing=!plan||!planAllows(plan,'guest_rsvp')?'guest_rsvp':null;
  const canShare=!blockedSharing;
+ const hasDigital=!!plan&&planAllows(plan,'invitations')&&planAllows(plan,'personal_sharing');
+ const upgradeUrl=weddingId?'/pachete?wedding='+encodeURIComponent(weddingId)+'&feature=invitations':null;
  const canSendReminder=canShare&&!!plan&&planAllows(plan,'advanced_reminders');
  const [upgrade,setUpgrade]=useState<PlanFeature|null>(null);
  const rowMap=new Map(rows.map(r=>[r.guest_id,r]));
@@ -82,11 +85,11 @@ export default function RsvpPanel({guests,onEdit,onDelete,effectiveStatus,effect
    await refreshRsvp();
   }finally{setBusy(false)}
  }
- function invitationMessage(name:string,url:string){const w=data.wedding,d=w.invitationDesign;const event=w.eventType==='baptism'?(w.childName?.trim()?'Botezul lui '+w.childName.trim():'Botezul copilului'):[w.first,w.second].filter(Boolean).join(' & ');const family:string[]=[];const add=(label:string,value?:string)=>{if(value?.trim())family.push(label+': '+value.trim())};if(w.eventType==='baptism'){if(d?.showParents!==false)add('Părinții copilului',[w.first,w.second].filter(Boolean).join(' și '));if(d?.showGodparents!==false)add('Nașii copilului',w.godparents);if(d?.showGrandparents!==false)add('Moșii copilului',w.childGrandparents)}else{if(d?.showParents!==false){add('Părinții miresei',w.brideParents);add('Părinții mirelui',w.groomParents)}if(d?.showGodparents!==false)add('Nașii de cununie',w.weddingGodparents)}return ['Dragă '+name+',',d?.headline||'Te invităm să sărbătorim împreună!',event,d?.message||'Te așteptăm cu drag!',...family,w.date?new Date(w.date+'T12:00:00').toLocaleDateString('ro-RO'):'Data urmează să fie confirmată',d?.time?'Ora '+d.time:'',d?.location||'',w.city||'','Confirmă participarea aici: '+url].filter(Boolean).join('\n\n')}
+ function invitationMessage(name:string,url:string){const w=data.wedding,d=w.invitationDesign;const event=w.eventType==='baptism'?(w.childName?.trim()?'Botezul lui '+w.childName.trim():'Botezul copilului'):[w.first,w.second].filter(Boolean).join(' & ');if(!hasDigital)return ['Bună, '+name+'!',event,w.date?new Date(w.date+'T12:00:00').toLocaleDateString('ro-RO'):'',w.city||'','Te rugăm să confirmi participarea aici: '+url].filter(Boolean).join('\n\n');const family:string[]=[];const add=(label:string,value?:string)=>{if(value?.trim())family.push(label+': '+value.trim())};if(w.eventType==='baptism'){if(d?.showParents!==false)add('Părinții copilului',[w.first,w.second].filter(Boolean).join(' și '));if(d?.showGodparents!==false)add('Nașii copilului',w.godparents);if(d?.showGrandparents!==false)add('Moșii copilului',w.childGrandparents)}else{if(d?.showParents!==false){add('Părinții miresei',w.brideParents);add('Părinții mirelui',w.groomParents)}if(d?.showGodparents!==false)add('Nașii de cununie',w.weddingGodparents)}return ['Dragă '+name+',',d?.headline||'Te invităm să sărbătorim împreună!',event,d?.message||'Te așteptăm cu drag!',...family,w.date?new Date(w.date+'T12:00:00').toLocaleDateString('ro-RO'):'Data urmează să fie confirmată',d?.time?'Ora '+d.time:'',d?.location||'',w.city||'','Confirmă participarea aici: '+url].filter(Boolean).join('\n\n')}
  async function share(g:Guest,channel:'whatsapp'|'instagram'|'messenger'|'email'){
-  const link=links[g.id];if(!link){setMessage('Apasă «Invită» pentru a pregăti invitația.');return}
+  const link=links[g.id];if(!link){setMessage('Pregătește mai întâi linkul pentru invitat.');return}
   const text=invitationMessage(g.name,link);
-  if(channel==='email'){window.location.href='mailto:?subject='+encodeURIComponent('Invitație – '+g.name)+'&body='+encodeURIComponent(text);return}
+  if(channel==='email'){window.location.href='mailto:?subject='+encodeURIComponent((hasDigital?'Invitație':'Confirmare participare')+' – '+g.name)+'&body='+encodeURIComponent(text);return}
   if(channel==='whatsapp'){
    window.open(whatsappUrl(g.phone,text),'_blank','noopener,noreferrer');return
   }
@@ -101,6 +104,7 @@ export default function RsvpPanel({guests,onEdit,onDelete,effectiveStatus,effect
  {writable&&<button type="button" className="button secondary" aria-pressed={remindersOnly} disabled={canSendReminder&&!remindersOnly&&reminderCount===0} onClick={()=>canSendReminder?setRemindersOnly(v=>!v):setUpgrade(blockedSharing||'advanced_reminders')}>
  <MessageCircle size={16}/> Reamintiri WhatsApp ({reminderCount})
  </button>}</div>
+ {writable&&canShare&&!hasDigital&&upgradeUrl&&<p className="hint">Poți trimite un formular simplu de confirmare. <Link href={upgradeUrl}>Treci la Premium pentru invitații digitale personalizate</Link>.</p>}
  {remindersOnly&&writable&&<p className="hint">{reminderCount?'Invitați cu link activ care încă nu au răspuns.':'Niciun invitat cu link activ și fără răspuns pentru filtrele selectate.'}</p>}
  {message&&!expanded&&<p role="status" className="hint">{message}</p>}
  <div style={{border:'1px solid var(--border, #aaa6)',borderRadius:12,overflow:'hidden'}}>
@@ -110,7 +114,7 @@ export default function RsvpPanel({guests,onEdit,onDelete,effectiveStatus,effect
  {writable&&<button type="button" aria-label={'Acțiuni pentru '+g.name} className="text-button" style={{display:'grid',placeItems:'center',width:36,height:40,padding:0}} onClick={e=>{opener.current=e.currentTarget;setActions(g)}}><MoreVertical size={20}/></button>}
  </div>})}
  </div>
- {actions&&<FormModal title={actions.name} onClose={()=>setActions(null)}><div style={{display:'grid',gap:10}}>{!rowMap.get(actions.id)?.responded_at&&<button type="button" className="button" disabled={busy} onClick={()=>openInvitation(actions,false)}><Send size={17}/> {rowMap.get(actions.id)&&!rowMap.get(actions.id)?.revoked_at?'Distribuie invitația':'Invită'}</button>}
+ {actions&&<FormModal title={actions.name} onClose={()=>setActions(null)}><div style={{display:'grid',gap:10}}>{!rowMap.get(actions.id)?.responded_at&&<button type="button" className="button" disabled={busy} onClick={()=>openInvitation(actions,false)}><Send size={17}/> {hasDigital?(rowMap.get(actions.id)&&!rowMap.get(actions.id)?.revoked_at?'Distribuie invitația':'Invită'):'Trimite formularul RSVP'}</button>}
  {canRemind(actions)&&<button type="button" className="button secondary" disabled={busy} onClick={()=>openInvitation(actions,true)}><MessageCircle size={17}/> Reamintire WhatsApp</button>}
  <button type="button" className="button secondary" onClick={()=>{const g=actions;setActions(null);onEdit(g)}}><Pencil size={17}/> Editează</button><button type="button" className="button secondary" onClick={()=>{const g=actions;setActions(null);onDelete(g)}}><Trash2 size={17}/> Șterge invitatul</button></div></FormModal>}
  <dialog ref={dialogRef} id="guest-invite-dialog" aria-labelledby="guest-invite-title" onCancel={e=>{e.preventDefault();closeDetail()}} style={{width:'min(440px, calc(100% - 32px))',maxHeight:'85dvh',overflowY:'auto',padding:0,border:0,borderRadius:24,background:'transparent',boxShadow:'0 0 0 100vmax rgba(0,0,0,.55)'}}>
@@ -119,7 +123,7 @@ export default function RsvpPanel({guests,onEdit,onDelete,effectiveStatus,effect
  const tile={display:'flex',flexDirection:'column' as const,alignItems:'center',justifyContent:'center',gap:8,minHeight:84,padding:'12px 4px',borderRadius:14,fontSize:13,fontWeight:600,width:'100%'};
  return <section className="panel" style={{margin:0,padding:20,border:0,borderRadius:24}}>
  <header style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:12}}><div><h2 id="guest-invite-title" style={{margin:'0 0 5px',fontSize:22,lineHeight:1.2,overflowWrap:'anywhere'}}>{g.name}</h2><small className="hint">{count} {count===1?'persoană':'persoane'} · {responseLabel(g,r)}</small></div><button type="button" className="button secondary" aria-label="Închide" disabled={busy} onClick={closeDetail} style={{padding:8,minWidth:40,minHeight:40,borderRadius:12}}><X size={20}/></button></header>
- {busy&&<p role="status" style={{display:'flex',alignItems:'center',gap:8}}><LoaderCircle size={18}/> Se pregătește invitația…</p>}
+ {busy&&<p role="status" style={{display:'flex',alignItems:'center',gap:8}}><LoaderCircle size={18}/> {hasDigital?'Se pregătește invitația…':'Se pregătește formularul…'}</p>}
  {message&&<p role="status" className="hint" style={{margin:'12px 0'}}>{message}</p>}
  {reminder!==null&&!canRemind(g)&&<p role="status" className="hint">Invitatul nu mai este eligibil pentru această reamintire.</p>}
  {writable&&!busy&&!r?.responded_at&&!links[g.id]&&(reminder===null||canRemind(g))&&<button type="button" className="button" onClick={()=>void issue(g)}>Încearcă din nou</button>}
@@ -135,7 +139,7 @@ export default function RsvpPanel({guests,onEdit,onDelete,effectiveStatus,effect
  }}><MessageCircle size={18}/> Deschide WhatsApp</button>
  </div>}
  {reminder===null&&available&&<div style={{display:'grid',gap:12,marginTop:20}}>
- <button type="button" className="button" style={{display:'flex',justifyContent:'center',alignItems:'center',gap:8,width:'100%'}} onClick={async()=>{try{const text=invitationMessage(g.name,links[g.id]);if(navigator.share)await navigator.share({title:'Invitație WEDLY',text});else await copy(true)}catch(e){if(!(e instanceof Error&&e.name==='AbortError'))setMessage('Partajarea nu a reușit.')}}}><Share2 size={19}/> Partajează invitația</button>
+ <button type="button" className="button" style={{display:'flex',justifyContent:'center',alignItems:'center',gap:8,width:'100%'}} onClick={async()=>{try{const text=invitationMessage(g.name,links[g.id]);if(navigator.share)await navigator.share({title:hasDigital?'Invitație WEDLY':'Confirmare participare',text});else await copy(true)}catch(e){if(!(e instanceof Error&&e.name==='AbortError'))setMessage('Partajarea nu a reușit.')}}}><Share2 size={19}/> {hasDigital?'Partajează invitația':'Partajează formularul'}</button>
  <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>
  <button type="button" className="button secondary" style={tile} onClick={()=>share(g,'whatsapp')}><svg width="28" height="28" viewBox="0 0 24 24" fill="#25D366" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 15L2 22l5.1-1.3A10 10 0 1 0 12 2Z"/><path fill="white" d="M8 6.5c-.7 0-1.5 1-1.5 2.2 0 3.6 4.4 7.7 8 8.1 1.3.1 2.8-.8 2.8-2l-.1-.5-2.6-1.3c-.4-.2-.7 0-1.2.8-.2.3-.5.4-.9.2-1.8-.8-3-2-3.7-3.5-.2-.4.1-.6.4-1 .3-.3.3-.6.1-1l-1-2z"/></svg>WhatsApp</button>
  <button type="button" className="button secondary" style={tile} onClick={()=>void share(g,'messenger')}><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0866FF" d="M12 2C6.4 2 2 6.1 2 11.5c0 3 1.4 5.6 3.7 7.3V22l3.3-1.8c1 .3 2 .5 3 .5 5.6 0 10-4 10-9.2S17.6 2 12 2Z"/><path fill="white" d="m5.8 14.4 4.1-5.2 3.4 2.6 4.8-2.6-4.2 5.3-3.4-2.6z"/></svg>Messenger</button>
@@ -144,7 +148,7 @@ export default function RsvpPanel({guests,onEdit,onDelete,effectiveStatus,effect
  <button type="button" className="button secondary" style={tile} onClick={()=>void copy(false)}><Link2 size={24}/>Copiază linkul</button>
  <button type="button" className="button secondary" style={tile} onClick={()=>void copy(true)}><Copy size={24}/>Copiază mesajul</button>
  </div><small className="hint" style={{lineHeight:1.45}}>Pentru Messenger și Instagram, alege aplicația din meniul de partajare al telefonului. Dacă nu este disponibilă, copiază mesajul.</small>
- <button type="button" className="button secondary" style={{width:'100%',color:'#b45353',marginTop:4}} onClick={()=>void revoke(g.id)}>Anulează invitația</button>
+ <button type="button" className="button secondary" style={{width:'100%',color:'#b45353',marginTop:4}} onClick={()=>void revoke(g.id)}>{hasDigital?'Anulează invitația':'Anulează linkul RSVP'}</button>
  </div>}
  </section>})()}
  </dialog>
