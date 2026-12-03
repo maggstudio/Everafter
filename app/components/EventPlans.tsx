@@ -47,10 +47,10 @@ export function PlanCards({plans,value,onChoose,canChoose=(plan)=>plan.price_ron
     <header className={styles.heading}>
      <h3>{plan.label}</h3>
      <p className={styles.price}>{new Intl.NumberFormat('ro-RO').format(plan.price_ron)} lei</p>
-     <p className={styles.scope}>{combo?'O nuntă și un botez':'Per eveniment'}</p>
+     <p className={styles.scope}>{combo?'2 evenimente: nuntă și botez':'Per eveniment'}</p>
     </header>
-    {base&&<p className={styles.inherits}>Tot din {base.label}{features.length>0&&', plus'}</p>}
-    {features.length>0&&<ul className={styles.features}>
+    {combo?<p className={styles.inherits}>Tot din Premium pentru 2 evenimente</p>:base&&<p className={styles.inherits}>Tot din {base.label}{features.length>0&&', plus'}</p>}
+    {!combo&&features.length>0&&<ul className={styles.features}>
      {features.map(([key,label])=><li key={key}><span className={styles.check} data-added={!!base} aria-hidden="true">✓</span><span>{label}</span></li>)}
     </ul>}
     <button type="button" className={'button '+(selected?'':'secondary')} aria-pressed={selected} disabled={!canChoose(plan)} onClick={()=>onChoose(plan)}>

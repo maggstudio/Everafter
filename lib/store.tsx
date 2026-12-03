@@ -13,7 +13,7 @@ type Data={vendors:Vendor[];wedding:Wedding;tasks:Task[];expenses:Expense[];gues
 const initial:Data={vendors:[],wedding:defaultWedding,tasks:[],expenses:[],guests:[],packages:initialPackages,appointments:[]};
 const modules:Module[]=['wedding','tasks','expenses','guests','packages','calendar','vendors'];
 const field:Record<Module,keyof Data>={wedding:'wedding',tasks:'tasks',expenses:'expenses',guests:'guests',packages:'packages',calendar:'appointments',vendors:'vendors'};
-export type EventSummary={id:string;name:string;type:string;date:string;city:string;role:string};
+export type EventSummary={id:string;name:string;type:string;date:string;city:string;role:string;planLabel?:string|null};
 type Store={events:EventSummary[];data:Data;setData:React.Dispatch<React.SetStateAction<Data>>;ready:boolean;saveStatus:string;weddingId:string|null;members:Member[];pending:Member[];isOwner:boolean;can:(module:Module,action:'read'|'write')=>boolean;refresh:()=>Promise<void>;refreshInPlace:()=>Promise<void>;selectEvent:(id:string)=>Promise<boolean>};
 const Context=createContext<Store|null>(null);
 export function StoreProvider({children}:{children:React.ReactNode}){
@@ -66,12 +66,16 @@ export function StoreProvider({children}:{children:React.ReactNode}){
  setPending(invitations as Member[]);
  // List only events where this user has an active membership and wedding read permission.
  const eventIds=active.filter((m:Member)=>m.role==='owner'||Boolean(m.permissions?.wedding?.read)).map((m:Member)=>m.wedding_id);
- const {data:eventRows}=eventIds.length?await client.from('wedding_modules').select('wedding_id,content').eq('module','wedding').in('wedding_id',eventIds):{data:[]};
+ const [{data:eventRows},{data:planRows}]=eventIds.length?await Promise.all([
+  client.from('wedding_modules').select('wedding_id,content').eq('module','wedding').in('wedding_id',eventIds),
+  client.rpc('wedly_event_plan_labels',{p_events:eventIds}),
+ ]):[{data:[]},{data:[]}];
+ const planLabels=new Map<string,string|null>((planRows||[]).map((row:{wedding_id:string;plan_label:string|null})=>[row.wedding_id,row.plan_label]));
  if(v!==version.current)return;
  const summaries:EventSummary[]=active.filter((m:Member)=>eventIds.includes(m.wedding_id)).map((m:Member)=>{
   const info=(eventRows||[]).find((r:any)=>r.wedding_id===m.wedding_id)?.content||{};
   const type=info.eventType||'wedding';
-  return {id:m.wedding_id,type,date:info.date||'',city:info.city||'',role:m.role,
+  return {id:m.wedding_id,type,date:info.date||'',city:info.city||'',role:m.role,planLabel:planLabels.get(m.wedding_id),
    name:type==='baptism'?'Botezul '+(info.childName||'fără nume'):(info.first&&info.second?info.first+' & '+info.second:'Nuntă fără nume')};
  });
  setEvents(summaries);
