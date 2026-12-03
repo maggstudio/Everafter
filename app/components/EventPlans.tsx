@@ -33,37 +33,32 @@ export function useCurrentPlan(weddingId:string|null){
 
 export function PlanCards({plans,value,onChoose,canChoose=(plan)=>plan.price_ron===0}:{plans:PublicPlan[];value:string;onChoose:(plan:PublicPlan)=>void;canChoose?:(plan:PublicPlan)=>boolean}){
  if(!plans.length)return null;
- const rows=planFeatures.map(([key,label])=>{
-  const firstIncluded=plans.findIndex(plan=>plan.features[key]===true);
-  return {key,label,firstIncluded};
- }).sort((a,b)=>(a.firstIncluded<0?plans.length:a.firstIncluded)-(b.firstIncluded<0?plans.length:b.firstIncluded));
- return <><p className={styles.scrollHint}>Glisează lateral pentru a compara toate pachetele.</p><div className={styles.comparison} tabIndex={0} role="region" aria-label="Compară pachetele Wedly">
-  <table className={styles.table}>
-   <thead><tr>
-    <th scope="col">Funcționalitate</th>
-    {plans.map(plan=><th key={plan.code} scope="col" data-selected={plan.code===value}>
-     <span className={styles.name}>{plan.label}</span>
-     <span className={styles.price}>{new Intl.NumberFormat('ro-RO').format(plan.price_ron)} lei</span>
-     <small>{plan.code==='combo'?'O nuntă și un botez':'Per eveniment'}</small>
-     {plan.code==='combo'&&<small>Toate modulele Premium</small>}
-     <button type="button" className={'button '+(plan.code===value?'':'secondary')} aria-pressed={plan.code===value} disabled={!canChoose(plan)} onClick={()=>onChoose(plan)}>
-      {plan.code===value?'Selectat':plan.price_ron>0?'În curând':'Alege '+plan.label}
-     </button>
-    </th>)}
-   </tr></thead>
-   <tbody>{rows.map(({key,label,firstIncluded})=><tr key={key}>
-    <th scope="row">{label}</th>
-    {plans.map((plan,index)=>{
-     const included=plan.features[key]===true;
-     const highlight=index===firstIncluded&&(plan.code==='plus'||plan.code==='premium');
-     return <td key={plan.code} data-selected={plan.code===value} aria-label={included?'Inclus':'Indisponibil'}>
-      {included&&<span aria-hidden="true" className={highlight?styles.newCheck:undefined}>✓</span>}
-     </td>;
-    })}
-   </tr>)}</tbody>
-  </table>
- </div></>;
-
+ return <div className={styles.grid} aria-label="Pachetele Wedly">
+  {plans.map((plan,index)=>{
+   const selected=plan.code===value;
+   const included=planFeatures.filter(([key])=>plan.features[key]===true);
+   const base=plans.slice(0,index).reverse().find(earlier=>{
+    const previous=planFeatures.filter(([key])=>earlier.features[key]===true);
+    return previous.length>0&&previous.every(([key])=>plan.features[key]===true);
+   });
+   const features=included.filter(([key])=>base?.features[key]!==true);
+   const combo=plan.code==='combo';
+   return <article className={styles.card} key={plan.code} data-selected={selected}>
+    <header className={styles.heading}>
+     <h3>{plan.label}</h3>
+     <p className={styles.price}>{new Intl.NumberFormat('ro-RO').format(plan.price_ron)} lei</p>
+     <p className={styles.scope}>{combo?'O nuntă și un botez':'Per eveniment'}</p>
+    </header>
+    {base&&<p className={styles.inherits}>Tot din {base.label}{features.length>0&&', plus'}</p>}
+    {features.length>0&&<ul className={styles.features}>
+     {features.map(([key,label])=><li key={key}><span className={styles.check} data-added={!!base} aria-hidden="true">✓</span><span>{label}</span></li>)}
+    </ul>}
+    <button type="button" className={'button '+(selected?'':'secondary')} aria-pressed={selected} disabled={!canChoose(plan)} onClick={()=>onChoose(plan)}>
+     {selected?'Pachet selectat':plan.price_ron>0?'În curând':'Alege '+plan.label}
+    </button>
+   </article>;
+  })}
+ </div>;
 }
 
 export function UpgradeNotice({feature,weddingId}:{feature:PlanFeature;weddingId:string}){
