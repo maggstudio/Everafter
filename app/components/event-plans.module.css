@@ -10,5 +10,18 @@
 .features li{display:flex;align-items:flex-start;gap:8px;line-height:1.4;overflow-wrap:anywhere}
 .check{flex:0 0 1.25rem;display:grid;place-items:center;min-height:1.25rem;font-weight:750}
 .check[data-added=true]{background:#763961;color:#fff;border-radius:50%}
-.card button{margin-top:auto;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.card > button{margin-top:auto;min-height:44px;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+.featureButton{width:100%;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 2px;background:transparent;color:inherit;border:0;text-align:left;font:inherit;cursor:pointer}
+.featureButton:hover span:nth-child(2){text-decoration:underline}
+.featureButton:focus-visible,.dialogClose:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.info{margin-left:auto;flex-shrink:0;font-size:1.05rem}
+.inherited summary{width:fit-content;min-height:44px;align-content:center;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.featureDialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(28rem,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:16px;background:var(--card,Canvas);color:var(--ink,CanvasText)}
+.featureDialog::backdrop{background:rgb(24 15 22 / 55%)}
+.dialogBody{padding:18px 20px}
+.dialogBody header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dialogBody h2,.dialogBody p{margin:0}
+.dialogBody p{margin-top:8px;line-height:1.55}
+.dialogClose{display:grid;place-items:center;flex:0 0 44px;height:44px;background:transparent;color:inherit;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:50%;font:inherit;font-size:1.45rem;cursor:pointer}
