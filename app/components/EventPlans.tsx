@@ -33,6 +33,10 @@ export function useCurrentPlan(weddingId:string|null){
 
 export function PlanCards({plans,value,onChoose,canChoose=(plan)=>plan.price_ron===0}:{plans:PublicPlan[];value:string;onChoose:(plan:PublicPlan)=>void;canChoose?:(plan:PublicPlan)=>boolean}){
  if(!plans.length)return null;
+ const rows=planFeatures.map(([key,label])=>{
+  const firstIncluded=plans.findIndex(plan=>plan.features[key]===true);
+  return {key,label,firstIncluded};
+ }).sort((a,b)=>(a.firstIncluded<0?plans.length:a.firstIncluded)-(b.firstIncluded<0?plans.length:b.firstIncluded));
  return <><p className={styles.scrollHint}>Glisează lateral pentru a compara toate pachetele.</p><div className={styles.comparison} tabIndex={0} role="region" aria-label="Compară pachetele Wedly">
   <table className={styles.table}>
    <thead><tr>
@@ -47,13 +51,13 @@ export function PlanCards({plans,value,onChoose,canChoose=(plan)=>plan.price_ron
      </button>
     </th>)}
    </tr></thead>
-   <tbody>{planFeatures.map(([key,label])=><tr key={key}>
+   <tbody>{rows.map(({key,label,firstIncluded})=><tr key={key}>
     <th scope="row">{label}</th>
     {plans.map((plan,index)=>{
      const included=plan.features[key]===true;
-     const added=included&&index>0&&!plans.slice(0,index).some(earlier=>earlier.features[key]===true);
-     return <td key={plan.code} data-selected={plan.code===value}>
-      {added?<span className={styles.added}>+ În plus</span>:included?<span aria-label="Inclus">✓</span>:<span aria-label="Indisponibil">—</span>}
+     const highlight=index===firstIncluded&&(plan.code==='plus'||plan.code==='premium');
+     return <td key={plan.code} data-selected={plan.code===value} aria-label={included?'Inclus':'Indisponibil'}>
+      {included&&<span aria-hidden="true" className={highlight?styles.newCheck:undefined}>✓</span>}
      </td>;
     })}
    </tr>)}</tbody>
