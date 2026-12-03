@@ -4,10 +4,11 @@ import FormModal from '../components/FormModal';
 import {useEffect,useState} from 'react';
 import {useStore,type Vendor} from '../../lib/store';
 import {money} from '../../lib/demo';
+import VendorDirectory from './VendorDirectory';
+import {vendorCategories as categories} from '../../lib/vendor-directory';
 import VendorDocuments from './VendorDocuments';
 import VendorPayments,{paidTotal} from './VendorPayments';
 
-const categories=['Restaurant / locație','Muzică / DJ','Foto / Video','Flori / decor','Catering / tort','Ținute / beauty','Transport','Ceremonie','Altele'];
 type Form={name:string;category:string;contact:string;contractAmount:string;paidAmount:string;dueDate:string;notes:string};
 const blank:Form={name:'',category:categories[0],contact:'',contractAmount:'',paidAmount:'',dueDate:'',notes:''};
 const dateRO=(value:string)=>new Date(value+'T12:00:00').toLocaleDateString('ro-RO');
@@ -21,6 +22,20 @@ function exportVendors(vendors:Vendor[]){
 }
 
 export default function VendorsPanel({quickAdd=0}:{quickAdd?:number}){
+ const {weddingId}=useStore();
+ const [directory,setDirectory]=useState(false);
+ const showDirectory=directory&&!!weddingId;
+ return <>
+  {weddingId&&<nav className="row-controls" aria-label="Secțiuni furnizori" style={{marginBottom:12}}>
+   <button type="button" className={'button '+(showDirectory?'secondary':'')} aria-pressed={!showDirectory} onClick={()=>setDirectory(false)}>Furnizorii evenimentului</button>
+   <button type="button" className={'button '+(showDirectory?'':'secondary')} aria-pressed={showDirectory} onClick={()=>setDirectory(true)}>Director WEDLY</button>
+  </nav>}
+  <div hidden={showDirectory}><EventVendors quickAdd={quickAdd}/></div>
+  {directory&&weddingId&&<VendorDirectory key={weddingId} weddingId={weddingId}/>}
+ </>;
+}
+
+function EventVendors({quickAdd}:{quickAdd:number}){
  const {data,setData,can}=useStore();
  const [expanded,setExpanded]=useState<string|null>(null);
  const [expandedPayments,setExpandedPayments]=useState<string|null>(null);
