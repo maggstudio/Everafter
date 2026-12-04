@@ -69,7 +69,7 @@ export default function RsvpPanel({guests,onEdit,onDelete,effectiveStatus,effect
   try{
    const {data:token,error}=await supabase.rpc('rsvp_share_link',{p_wedding:weddingId,p_guest_id:g.id,p_guest_name:g.name});
    if(error||!token){setMessage(error?.message||'Nu am putut pregăti invitația.');return}
-   const url=window.location.origin+'/rsvp?token='+encodeURIComponent(token as string);
+   const url=window.location.origin+'/rsvp?token='+encodeURIComponent(token as string)+'&v=2';
    setLinks(p=>({...p,[g.id]:url}));
    setMessage('');
    await refreshRsvp();
