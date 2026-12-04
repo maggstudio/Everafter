@@ -221,7 +221,7 @@ export default function Demo() {
         <span className="eyebrow">DEMO WEDLY</span>
         <h1>Cum își organizează Ana și Andrei nunta</h1>
         <p>Vezi fiecare etapă în imagini din platformă, cu un eveniment și invitați fictivi. Începe cu planificarea sau sari direct la etapa care te interesează.</p>
-        <Link href="/login?mode=signup" className="button">Creează cont gratuit</Link>
+        <Link href="/login?mode=signup" className="button">Creează cont</Link>
       </section>
       <div className={styles.journey}>
         <nav aria-label="Etapele organizării">
@@ -250,8 +250,8 @@ export default function Demo() {
         ))}
         <section className={'panel landing-next ' + styles.cta}>
           <h2>Organizează propriul eveniment cu WEDLY</h2>
-          <p>Creează o nuntă sau un botez și începe cu lista de invitați sau cu bugetul. Accesul este gratuit în perioada de lansare, fără card bancar.</p>
-          <Link className="button" href="/login?mode=signup">Creează cont gratuit</Link>
+          <p>Creează o nuntă sau un botez și începe cu lista de invitați sau cu bugetul.</p>
+          <Link className="button" href="/login?mode=signup">Creează cont</Link>
         </section>
       </div>
       <footer className="public-footer">

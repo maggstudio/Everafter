@@ -82,13 +82,13 @@ export default function DiscountCodes(){
 
  return <section className="panel">
   <h2>Coduri de reducere</h2>
-  <p>Pregătește reduceri procentuale pentru pachete. În perioada de lansare, achizițiile sunt dezactivate.</p>
+  <p>Pregătește reduceri procentuale pentru pachete. Achizițiile sunt momentan dezactivate.</p>
   {loading&&<p role="status">Se încarcă lista…</p>}
   {loadError&&<><p role="alert">{loadError}</p><button type="button" className="button secondary" onClick={()=>{setLoadError('');setLoading(true);setAttempt(n=>n+1)}}>Reîncearcă</button></>}
   {!loading&&!loadError&&<>
    <form onSubmit={create}>
     <div className="two">
-     <label>Cod<input value={code} onChange={event=>setCode(event.target.value)} placeholder="LANSARE20" minLength={3} maxLength={32} required autoComplete="off" spellCheck={false} aria-describedby="discount-code-hint"/></label>
+     <label>Cod<input value={code} onChange={event=>setCode(event.target.value)} placeholder="WEDLY20" minLength={3} maxLength={32} required autoComplete="off" spellCheck={false} aria-describedby="discount-code-hint"/></label>
      <label>Reducere (%)<input type="number" value={percentage} onChange={event=>setPercentage(event.target.value)} min={1} max={100} step={1} required /></label>
     </div>
     <p className="hint" id="discount-code-hint">3–32 de caractere, cu litere fără diacritice, cifre, cratimă sau linie de subliniere. Codurile se salvează cu majuscule.</p>
