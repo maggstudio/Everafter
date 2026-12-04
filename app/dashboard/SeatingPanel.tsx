@@ -1,4 +1,6 @@
 'use client';
+import {ChevronDown,UsersRound} from 'lucide-react';
+import styles from './seating.module.css';
 import FormModal from '../components/FormModal';
 import {useState} from 'react';
 import {useStore} from '../../lib/store';
@@ -7,7 +9,7 @@ import type {Guest,SeatingTable} from '../../lib/demo';
 
 const count=(g:Guest)=>Number.isInteger(g.partySize)&&g.partySize!>0?g.partySize!:1;
 export default function SeatingPanel(){
- const {data,setData,can}=useStore();
+ const {data,setData,can,weddingId}=useStore();
  const [showTableForm,setShowTableForm]=useState(false);
  const [editing,setEditing]=useState<string|null>(null);
  const [name,setName]=useState('');
@@ -34,9 +36,40 @@ export default function SeatingPanel(){
  <label className="seating-toggle"><input type="checkbox" checked={includePending} onChange={e=>setIncludePending(e.target.checked)}/> Include invitații în așteptarea confirmării în statistici și în lista de alocare</label>
  {!showTableForm&&error&&<p className="v09-warning" role="alert">{error}</p>}
  {writable&&showTableForm&&<FormModal title={editing?'Editează masa':'Adaugă masă'} onClose={()=>{setShowTableForm(false);setError('')}}><form className="inline-form" onSubmit={add}><label>Numele mesei<input required maxLength={80} value={name} onChange={e=>setName(e.target.value)} placeholder="Ex: Masa 1"/></label><label>Locuri<input required type="number" min="1" max="1000" step="1" value={capacity} onChange={e=>setCapacity(e.target.value.replace(/^0+(?=\d)/,''))}/></label><button className="button" type="submit">{editing?'Salvează':'Adaugă masă'}</button>{error&&<p role="alert">{error}</p>}</form></FormModal>}
- <RoomPlan/>
+ <RoomPlan key={weddingId}/>
  <h3>Invitați nealocați</h3>{eligible.filter(g=>!assignedIds.has(g.id)).length===0?<p>Nu există invitați nealocați în selecția curentă.</p>:eligible.filter(g=>!assignedIds.has(g.id)).map(g=><div className="list-row" key={g.id}><span>{g.name}<small>{count(g)} {count(g)===1?'loc':'locuri'} · {g.status}</small></span>{writable&&<select aria-label={'Alocă '+g.name} value="" onChange={e=>move(g.id,e.target.value)}><option value="">Alege masa</option>{tables.filter(t=>t.capacity-occupied(t)>=count(g)).map(t=><option value={t.id} key={t.id}>{t.name} · {t.capacity-occupied(t)} libere</option>)}</select>}</div>)}
- <div className="seating-grid">{tables.map(t=><article className="seating-table" key={t.id}><div className="seating-heading"><div><h3>{t.name}</h3><small>{occupied(t)} / {t.capacity} locuri ocupate</small></div>{writable&&<div className="row-controls"><button type="button" className="text-button" onClick={()=>editTable(t)}>Editează</button><button type="button" className="remove" aria-label={'Șterge '+t.name} onClick={()=>{if(window.confirm('Ștergi masa „'+t.name+'”? Invitații vor deveni nealocați.'))update(tables.filter(x=>x.id!==t.id))}}>×</button></div>}</div><div className="progress"><span style={{width:Math.min(100,occupied(t)/t.capacity*100)+'%'}}/></div>{t.guestIds.length===0&&<p>Masa este liberă.</p>}{t.guestIds.map(id=>{const g=guestById.get(id);if(!g)return <p className="hint" key={id}>Un invitat șters nu mai există în listă.</p>;return <div className="list-row" key={id}><span>{g.name}<small>{count(g)} {count(g)===1?'loc':'locuri'} · {g.status}</small></span>{writable&&<select aria-label={'Mută '+g.name} value={t.id} onChange={e=>move(id,e.target.value)}><option value={t.id}>{t.name}</option><option value="">Nealocat</option>{tables.filter(other=>other.id!==t.id&&other.capacity-occupied(other)>=count(g)).map(other=><option key={other.id} value={other.id}>{other.name}</option>)}</select>}</div>})}</article>)}</div>
+ {tables.length>0&&<section className={styles.list} aria-label="Lista meselor">
+  <h3>Lista meselor</h3>
+  {tables.map((table,index)=>{
+   const used=occupied(table);
+   return <details className={styles.tableCard} key={table.id}>
+    <summary className={styles.tableSummary}>
+     <span className={styles.tableNumber} aria-hidden="true">{index+1}</span>
+     <span className={styles.tableIdentity}><strong>{table.name}</strong><small>{used} / {table.capacity} locuri ocupate</small></span>
+     <UsersRound size={17} aria-hidden="true"/><ChevronDown className={styles.chevron} size={20} aria-hidden="true"/>
+    </summary>
+    <div className={styles.tableBody}>
+     <div className="progress" role="progressbar" aria-label={'Ocupare '+table.name} aria-valuenow={Math.min(used,table.capacity)} aria-valuemax={table.capacity}><span style={{width:Math.min(100,used/table.capacity*100)+'%'}}/></div>
+     {writable&&<div className={styles.tableActions}>
+      <button type="button" className="button secondary" onClick={()=>editTable(table)}>Editează masa</button>
+      <button type="button" className="text-button" onClick={()=>{if(window.confirm('Ștergi masa „'+table.name+'”? Invitații vor deveni nealocați.'))update(tables.filter(item=>item.id!==table.id));}}>Șterge masa</button>
+     </div>}
+     {table.guestIds.length===0&&<p>Masa este liberă.</p>}
+     {table.guestIds.map(id=>{
+      const guest=guestById.get(id);
+      if(!guest)return <p className="hint" key={id}>Un invitat șters nu mai există în listă.</p>;
+      return <div className="list-row" key={id}>
+       <span>{guest.name}<small>{count(guest)} {count(guest)===1?'loc':'locuri'} · {guest.status}</small></span>
+       {writable&&<select aria-label={'Mută '+guest.name} value={table.id} onChange={event=>move(id,event.target.value)}>
+        <option value={table.id}>{table.name}</option><option value="">Nealocat</option>
+        {tables.filter(other=>other.id!==table.id&&other.capacity-occupied(other)>=count(guest)).map(other=><option key={other.id} value={other.id}>{other.name}</option>)}
+       </select>}
+      </div>;
+     })}
+    </div>
+   </details>;
+  })}
+ </section>}
  {tables.length===0&&<p>Adaugă prima masă pentru a începe așezarea invitaților.</p>}
  <p className="hint">Planul este salvat în configurația evenimentului. Modificarea numărului de persoane sau a statusului RSVP poate afecta ulterior ocuparea meselor; verifică planul după actualizarea listei.</p>
  </section>;
