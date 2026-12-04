@@ -46,12 +46,15 @@ export default function WedlyAssistant({children}:{children:ReactNode}){
  const pathname=usePathname();
  const [open,setOpen]=useState(false),[input,setInput]=useState('');
  const [turns,setTurns]=useState<Turn[]>([]),[busy,setBusy]=useState(false);
- const dialog=useRef<HTMLDialogElement>(null),end=useRef<HTMLDivElement>(null);
+ const dialog=useRef<HTMLDialogElement>(null),log=useRef<HTMLDivElement>(null),latest=useRef<HTMLDivElement>(null);
  const title=useId();
  useEffect(()=>{
   if(open&&!dialog.current?.open)dialog.current?.showModal();
  },[open]);
- useEffect(()=>{if(open)end.current?.scrollIntoView({block:'nearest'});},[turns,open]);
+ useEffect(()=>{
+  if(!open||!log.current||!latest.current)return;
+  log.current.scrollTop+=latest.current.getBoundingClientRect().top-log.current.getBoundingClientRect().top;
+ },[turns,open]);
  useEffect(()=>{dialog.current?.close();},[pathname]);
 
  async function ask(question:string){
@@ -80,12 +83,12 @@ export default function WedlyAssistant({children}:{children:ReactNode}){
      <h2 id={title}>Asistent Wedly</h2>
      <button type="button" aria-label="Închide asistentul" className={styles.close} onClick={()=>dialog.current?.close()}><X size={22} aria-hidden="true"/></button>
     </header>
-    <div className={styles.log} role="log" aria-live="polite">
+    <div ref={log} className={styles.log} role="log" aria-live="polite">
      {!turns.length&&<>
       <p>Cu ce te pot ajuta în Wedly?</p>
       <div className={styles.suggestions}>{starterQuestions.map(question=><button type="button" key={question} onClick={()=>void ask(question)}>{question}</button>)}</div>
      </>}
-     {turns.map(({question,answer},index)=><div className={styles.turn} key={index}>
+     {turns.map(({question,answer},index)=><div className={styles.turn} key={index} ref={index===turns.length-1?latest:undefined}>
       <p className={styles.question}>{question}</p>
       {answer?<div className={styles.answer}><strong>{answer.title}</strong>
        {answer.steps.length>0&&<ol>{answer.steps.map(step=><li key={step}>{step}</li>)}</ol>}
@@ -93,7 +96,6 @@ export default function WedlyAssistant({children}:{children:ReactNode}){
        {answer.choices&&<div className={styles.suggestions}>{answer.choices.map(choice=><button key={choice} type="button" disabled={busy} onClick={()=>void ask(choice)}>{choice}</button>)}</div>}
       </div>:<p role="status">Caut în ghidurile Wedly…</p>}
      </div>)}
-     <div ref={end}/>
     </div>
     <form className={styles.form} onSubmit={event=>{event.preventDefault();void ask(input);}}>
      <label className={styles.input}>Întrebarea ta<input value={input} onChange={event=>setInput(event.target.value)} maxLength={240} placeholder="Cum folosesc…?" /></label>
