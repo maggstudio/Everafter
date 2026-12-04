@@ -15,7 +15,7 @@ export async function POST(req:NextRequest){
  if(typeof weddingId!=='string'||!/^[0-9a-f-]{36}$/i.test(weddingId)||!(file instanceof File))return fail('Date invalide.',400);
  const {data:member}=await client.from('wedding_members').select('role,status,permissions').eq('wedding_id',weddingId).eq('user_id',user.id).maybeSingle();
  if(!member||member.status!=='active'||!(member.role==='owner'||member.permissions?.wedding?.write))return fail('Nu ai drept de editare.',403);
- if(!await organizerFeatureAllowed(client,weddingId,'invitations'))return fail('Alege un pachet pentru eveniment.',403);
+ if(!await organizerHasEventPlan(client,weddingId))return fail('Alege un pachet pentru eveniment.',403);
  if(file.size===0||file.size>5*1024*1024)return fail('Fotografia trebuie să aibă maximum 5 MB.',400);
  const bytes=new Uint8Array(await file.arrayBuffer());
  const jpeg=bytes.length>3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
