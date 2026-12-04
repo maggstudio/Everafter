@@ -28,7 +28,7 @@ export default function VendorsPanel({quickAdd=0}:{quickAdd?:number}){
  return <>
   {weddingId&&<nav className="row-controls" aria-label="Secțiuni furnizori" style={{marginBottom:12}}>
    <button type="button" className={'button '+(showDirectory?'secondary':'')} aria-pressed={!showDirectory} onClick={()=>setDirectory(false)}>Furnizorii evenimentului</button>
-   <button type="button" className={'button '+(showDirectory?'':'secondary')} aria-pressed={showDirectory} onClick={()=>setDirectory(true)}>Director WEDLY</button>
+   <button type="button" className={'button '+(showDirectory?'':'secondary')} aria-pressed={showDirectory} onClick={()=>setDirectory(true)}>Recomandări Wedly <span className="pill">În curând</span></button>
   </nav>}
   <div hidden={showDirectory}><EventVendors quickAdd={quickAdd}/></div>
   {directory&&weddingId&&<VendorDirectory key={weddingId} weddingId={weddingId}/>}

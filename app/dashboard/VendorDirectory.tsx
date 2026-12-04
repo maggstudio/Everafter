@@ -27,7 +27,7 @@ export default function VendorDirectory({weddingId}:{weddingId:string}){
  },[weddingId,category,search,page]);
  const listings=results.slice(0,pageSize);
  return <section className="panel">
-  <h2>Director de furnizori WEDLY</h2>
+  <h2>Recomandări Wedly <span className="pill">În curând</span></h2>
   <form onSubmit={e=>{e.preventDefault();setPage(0);setSearch(input.trim());}}>
    <div className="two">
     <label>Nume sau localitate<input type="search" maxLength={100} value={input} onChange={e=>setInput(e.target.value)}/></label>
