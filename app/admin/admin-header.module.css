@@ -1,0 +1,13 @@
+.refresh {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #fff4f8;
+  border-radius: 12px;
+  color: #472443;
+  background: #fff4f8;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.refresh:hover { background: #f0d7e8; }
+.refresh:focus-visible { outline: 2px solid #fff4f8; outline-offset: 3px; }

@@ -86,3 +86,18 @@
   .node { width: 60px; height: 60px; }
   .plane { inset-inline: 33px; }
 }
+
+.limitNotice {
+  padding: 12px 14px;
+  border: 1px solid #d88a96;
+  border-radius: 12px;
+  background: #fff0f2;
+  color: #861a30;
+  font-weight: 650;
+}
+.limitNotice a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+:global(html[data-wedly-theme=dark]) .limitNotice {
+  background: #431e2a;
+  border-color: #b35a71;
+  color: #ffbccc;
+}
