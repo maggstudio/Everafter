@@ -1,4 +1,5 @@
 'use client';
+import actionStyles from './list-actions.module.css';
 import ResetFilters from '../components/ResetFilters';
 import FormModal from '../components/FormModal';
 import {useEffect,useState} from 'react';
@@ -26,9 +27,9 @@ export default function VendorsPanel({quickAdd=0}:{quickAdd?:number}){
  const [directory,setDirectory]=useState(false);
  const showDirectory=directory&&!!weddingId;
  return <>
-  {weddingId&&<nav className="row-controls" aria-label="Secțiuni furnizori" style={{marginBottom:12}}>
+  {weddingId&&<nav className={actionStyles.actions} aria-label="Secțiuni furnizori">
    <button type="button" className={'button '+(showDirectory?'secondary':'')} aria-pressed={!showDirectory} onClick={()=>setDirectory(false)}>Furnizorii evenimentului</button>
-   <button type="button" className={'button '+(showDirectory?'':'secondary')} aria-pressed={showDirectory} onClick={()=>setDirectory(true)}>Recomandări Wedly <span className="pill">În curând</span></button>
+   <button type="button" className={'button '+(showDirectory?'':'secondary')} aria-pressed={showDirectory} onClick={()=>setDirectory(true)}><span>Recomandări Wedly</span><span className="pill">În curând</span></button>
   </nav>}
   <div hidden={showDirectory}><EventVendors quickAdd={quickAdd}/></div>
   {directory&&weddingId&&<VendorDirectory key={weddingId} weddingId={weddingId}/>}
@@ -55,7 +56,7 @@ function EventVendors({quickAdd}:{quickAdd:number}){
  const item:Vendor={id:editing||crypto.randomUUID(),name:form.name.trim().slice(0,160),category:form.category,contact:form.contact.trim().slice(0,250),contractAmount:amount,paidAmount:paid,dueDate:form.dueDate,notes:form.notes.trim().slice(0,500),payments:editing?(vendors.find(v=>v.id===editing)?.payments||[]):[]};
  setData(d=>({...d,vendors:editing?d.vendors.map(v=>v.id===editing?item:v):[...d.vendors,item]}));reset()};
  const filtered=vendors.filter(v=>(filter==='all'||v.category===filter)&&[v.name,v.contact,v.notes].some(x=>x.toLocaleLowerCase('ro').includes(search.toLocaleLowerCase('ro')))).sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
- return <section className="panel"><div className="module-head"><h2>Furnizori și contracte</h2><div className="row-controls"><button type="button" className="button secondary" disabled={!vendors.length} onClick={()=>exportVendors(filtered)}>Exportă CSV</button>{writable&&<button type="button" className="button" onClick={()=>{reset();setShowForm(true)}}>+ Adaugă furnizor</button>}</div></div><p>Ține evidența colaboratorilor, valorilor contractate, avansurilor și scadențelor. Plățile noi introduse în istoricul fiecărui furnizor se înregistrează automat și în Buget. Soldul inițial declarat rămâne separat.</p><p className="hint">Introdu numai date de contact și documente pe care ai dreptul să le folosești. Protejează informațiile confidențiale și limitează accesul colaboratorilor.</p>
+ return <section className="panel"><div className="module-head"><h2>Furnizori și contracte</h2><div className={actionStyles.actions}><button type="button" className="button secondary" disabled={!vendors.length} onClick={()=>exportVendors(filtered)}>Exportă CSV</button>{writable&&<button type="button" className="button" onClick={()=>{reset();setShowForm(true)}}>+ Adaugă furnizor</button>}</div></div><p>Ține evidența colaboratorilor, valorilor contractate, avansurilor și scadențelor. Plățile noi introduse în istoricul fiecărui furnizor se înregistrează automat și în Buget. Soldul inițial declarat rămâne separat.</p><p className="hint">Introdu numai date de contact și documente pe care ai dreptul să le folosești. Protejează informațiile confidențiale și limitează accesul colaboratorilor.</p>
  <div className="stats"><article><span>Furnizori</span><strong>{vendors.length}</strong></article><article><span>Contractat</span><strong>{money(contracted)}</strong></article><article><span>Plătit declarat</span><strong>{money(paid)}</strong></article><article><span>De achitat</span><strong>{money(contracted-paid)}</strong></article></div>
  {due.length>0&&<p role="status" className="v09-warning">⚠ {due.length} {due.length===1?'furnizor cu scadență depășită':'furnizori cu scadențe depășite'} și sold restant.</p>}
  <details className="lux-filter-disclosure"><summary>Filtre și căutare{search||filter!=='all'? <span className="lux-filter-active">Active</span>:null}</summary><div className="task-filters"><label>Caută<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nume, contact, observații"/></label><label>Categorie<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Toate</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label></div></details><ResetFilters active={!!search||filter!=='all'} onReset={()=>{setSearch('');setFilter('all')}}/>
