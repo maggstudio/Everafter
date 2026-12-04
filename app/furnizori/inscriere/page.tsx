@@ -1,4 +1,5 @@
 'use client';
+import SignupConsents,{initialSignupChoices,requiredSignupChoices,signupConsentMetadata} from '../../components/SignupConsents';
 import Link from 'next/link';
 import {useEffect,useState} from 'react';
 import {supabase} from '../../../lib/supabase';
@@ -6,6 +7,7 @@ import {supabase} from '../../../lib/supabase';
 export default function VendorSignup(){
  const [token,setToken]=useState('');
  const [status,setStatus]=useState<'loading'|'ready'|'invalid'|'sent'>('loading');
+ const [choices,setChoices]=useState(initialSignupChoices);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  useEffect(()=>{
@@ -23,13 +25,13 @@ export default function VendorSignup(){
   event.preventDefault();
   if(!supabase||busy||status!=='ready')return;
   const form=new FormData(event.currentTarget);
-  if(form.get('terms')!=='on')return;
+  if(!requiredSignupChoices(choices))return;
   setBusy(true);setMessage('');
   try{
    const {data,error}=await supabase.auth.signUp({
     email:String(form.get('email')).trim(),password:String(form.get('password')),
     options:{emailRedirectTo:location.origin+'/events',data:{
-     wedly_vendor_invite:token,terms_version:'2026-11-24-v1.1',terms_accepted_at:new Date().toISOString(),
+     wedly_vendor_invite:token,...signupConsentMetadata(choices),
     }},
    });
    if(error)throw error;
@@ -46,8 +48,8 @@ export default function VendorSignup(){
   {status==='ready'&&<form onSubmit={signup}>
    <label>Email de autentificare<input type="email" name="email" autoComplete="email" required/></label>
    <label>Parolă<input type="password" name="password" autoComplete="new-password" minLength={8} required/></label>
-   <label className="check-row"><input type="checkbox" name="terms" required/><span>Am minimum 18 ani și accept <Link href="/termeni" target="_blank" rel="noopener">termenii</Link>. Am citit <Link href="/confidentialitate" target="_blank" rel="noopener">politica de confidențialitate</Link>.</span></label>
-   <button className="button" type="submit" disabled={busy}>{busy?'Se creează contul…':'Creează contul de furnizor'}</button>
+   <SignupConsents value={choices} onChange={setChoices}/>
+   <button className="button" type="submit" disabled={busy||!requiredSignupChoices(choices)}>{busy?'Se creează contul…':'Creează contul de furnizor'}</button>
   </form>}
   {message&&<p role="alert">{message}</p>}
   <p><Link href="/login">Mergi la autentificare</Link></p>
