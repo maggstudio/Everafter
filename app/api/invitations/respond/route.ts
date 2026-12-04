@@ -1,3 +1,4 @@
+import {digitalRsvpAllowed} from '../../../../lib/plan-server';
 import {simpleRsvp} from '../../../../lib/simple-rsvp';
 import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
@@ -17,7 +18,7 @@ export async function POST(req:NextRequest){
  let simple;
  try{simple=await simpleRsvp(client,token)}catch{return fail('Formularul nu poate fi încărcat.',503)}
  const live=simple?null:await liveInvitation(token);
- if(!simple&&!live&&!(typeof invite==='string'&&invite.length<=12000&&verifyPublicInvitation(invite,token)))return fail('Invitația nu este disponibilă.',410);
+ if(!simple&&!live&&!(typeof invite==='string'&&invite.length<=12000&&verifyPublicInvitation(invite,token)&&await digitalRsvpAllowed(client,token)))return fail('Invitația nu este disponibilă.',410);
  const config=live?.studio?.rsvp;
  if(config?.enabled===false)return fail('Confirmarea este dezactivată.',403);
  if(status==='confirmat'&&size>(config?.maxGuests??20))return fail('Numărul de persoane depășește limita.');

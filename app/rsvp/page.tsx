@@ -1,3 +1,4 @@
+import {digitalRsvpAllowed} from '../../lib/plan-server';
 import type {Metadata} from 'next';
 import {createClient} from '@supabase/supabase-js';
 import {liveInvitation} from '../../lib/live-invitation';
@@ -23,7 +24,7 @@ export async function generateMetadata({searchParams}:Props):Promise<Metadata>{
     const signed=verifyPublicInvitation(invite,token);
     if(signed){
      const {data}=await client.rpc('rsvp_view',{p_token:token});
-     if(data)name=signed.eventName;
+     if(data&&await digitalRsvpAllowed(client,token))name=signed.eventName;
     }
    }
   }

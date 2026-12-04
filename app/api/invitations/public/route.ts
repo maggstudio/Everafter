@@ -1,3 +1,4 @@
+import {digitalRsvpAllowed} from '../../../../lib/plan-server';
 import {simpleRsvp} from '../../../../lib/simple-rsvp';
 import {liveInvitation} from '../../../../lib/live-invitation';
 import {createClient} from '@supabase/supabase-js';
@@ -22,7 +23,7 @@ export async function GET(req:NextRequest){
  const details=verifyPublicInvitation(invite,token);
  if(!details)return NextResponse.json({error:'Invitația nu este validă sau a expirat.'},{status:404,headers});
  const {data:active,error}=await client.rpc('rsvp_view',{p_token:token});
- if(error||!active)return NextResponse.json({error:'Linkul RSVP a fost folosit, revocat sau a expirat.'},{status:410,headers:{'Cache-Control':'no-store'}});
+ if(error||!active||!await digitalRsvpAllowed(client,token))return NextResponse.json({error:'Linkul RSVP a fost folosit, revocat sau a expirat.'},{status:410,headers:{'Cache-Control':'no-store'}});
  const {tokenHash,expires,...publicDetails}=details;
  return NextResponse.json(publicDetails,{headers:{'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
 }

@@ -53,7 +53,7 @@ export function PlanCards({plans,value,onChoose,canChoose=(plan)=>plan.price_ron
  }
 
  if(!plans.length)return null;
- return <div className={styles.grid} aria-label="Pachetele Wedly">
+ return <><p>Toate pachetele includ configurarea invitației digitale. În Free poți adăuga până la 3 mese.</p><div className={styles.grid} aria-label="Pachetele Wedly">
   {plans.map((plan,index)=>{
    const selected=plan.code===value;
    const included=planFeatures.filter(([key])=>plan.features[key]===true);
@@ -91,7 +91,7 @@ export function PlanCards({plans,value,onChoose,canChoose=(plan)=>plan.price_ron
     <p id={descriptionId}>{planFeatureDescriptions[feature]}</p>
    </div>}
   </dialog>
- </div>;
+ </div></>;
 }
 
 export function UpgradeNotice({feature,weddingId}:{feature:PlanFeature;weddingId:string}){

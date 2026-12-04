@@ -1,3 +1,4 @@
+import {digitalRsvpAllowed} from '../../../../../lib/plan-server';
 import {liveInvitation} from '../../../../../lib/live-invitation';
 import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
@@ -16,7 +17,7 @@ export async function GET(req:NextRequest){
  if(!url||!anon)return new NextResponse(null,{status:503,headers});
  const client=createClient(url,anon,{auth:{persistSession:false}});
  const {data:active,error:activeError}=await client.rpc('rsvp_view',{p_token:params.get('token')||''});
- if(activeError||!active)return new NextResponse(null,{status:410,headers});
+ if(activeError||!active||(params.has('invite')&&!await digitalRsvpAllowed(client,params.get('token')||'')))return new NextResponse(null,{status:410,headers});
  if(!url||!key)return new NextResponse(null,{status:503,headers});
  const admin=createClient(url,key,{auth:{persistSession:false}});
  const {data,error}=await admin.storage.from('wedly-invitation-photos').download(requested);
