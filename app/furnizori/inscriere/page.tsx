@@ -35,6 +35,13 @@ export default function VendorSignup(){
      wedly_vendor_invite:token,...signupConsentMetadata(choices),
     }},
    });
+   const existingAccount=error
+    ?error.code==='user_already_exists'||error.code==='email_exists'
+    :!data.session&&data.user?.identities?.length===0;
+   if(existingAccount){
+    setMessage('Există deja un cont WEDLY cu această adresă. Mergi la autentificare sau folosește „Ai uitat parola?”.');
+    return;
+   }
    if(error)throw error;
    if(data.session){location.replace('/events');return;}
    setStatus('sent');
