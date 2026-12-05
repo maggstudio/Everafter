@@ -1,5 +1,6 @@
 'use client';
 import SignupConsents,{initialSignupChoices,requiredSignupChoices,signupConsentMetadata} from '../../components/SignupConsents';
+import {isVendorInviteToken,vendorSignupKey} from '../../../lib/vendor-signup-intent';
 import Link from 'next/link';
 import {useEffect,useState} from 'react';
 import {supabase} from '../../../lib/supabase';
@@ -13,7 +14,7 @@ export default function VendorSignup(){
  useEffect(()=>{
   let active=true;
   const invite=new URLSearchParams(location.hash.slice(1)).get('token')||'';
-  if(!supabase||!/^[a-f0-9-]{36}$/i.test(invite)){setStatus('invalid');return;}
+  if(!supabase||!isVendorInviteToken(invite)){setStatus('invalid');return;}
   void supabase.rpc('wedly_valid_vendor_invite',{p_token:invite}).then(({data,error})=>{
    if(!active)return;
    if(error||data!==true){setStatus('invalid');return;}
@@ -40,6 +41,21 @@ export default function VendorSignup(){
   }catch{setMessage('Contul nu a putut fi creat. Verifică datele și încearcă din nou.');}
   finally{setBusy(false);}
  }
+ async function signupWithGoogle(){
+  if(!supabase||busy||status!=='ready'||!requiredSignupChoices(choices))return;
+  setBusy(true);setMessage('');
+  try{
+   sessionStorage.setItem(vendorSignupKey,JSON.stringify({token,promotions:choices.promotions,createdAt:Date.now()}));
+   const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{
+    redirectTo:location.origin+'/auth/google',scopes:'openid email profile',queryParams:{prompt:'select_account'},
+   }});
+   if(error)throw error;
+  }catch{
+   try{sessionStorage.removeItem(vendorSignupKey);}catch{}
+   setMessage('Conectarea cu Google nu a reușit. Încearcă din nou sau folosește emailul.');
+   setBusy(false);
+  }
+ }
  return <main className="shell narrow"><section className="panel">
   <h1>Creează un cont de furnizor</h1>
   {status==='loading'&&<p role="status">Verificăm linkul de înscriere…</p>}
@@ -51,6 +67,7 @@ export default function VendorSignup(){
    <SignupConsents value={choices} onChange={setChoices}/>
    <button className="button" type="submit" disabled={busy||!requiredSignupChoices(choices)}>{busy?'Se creează contul…':'Creează contul de furnizor'}</button>
   </form>}
+  {status==='ready'&&<button type="button" className="button secondary full" disabled={busy||!requiredSignupChoices(choices)} onClick={()=>void signupWithGoogle()}>Continuă cu Google</button>}
   {message&&<p role="alert">{message}</p>}
   <p><Link href="/login">Mergi la autentificare</Link></p>
  </section></main>;

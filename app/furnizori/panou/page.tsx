@@ -1,12 +1,20 @@
 'use client';
+import Link from 'next/link';
 import {useEffect,useState} from 'react';
 import {supabase} from '../../../lib/supabase';
 import {vendorCategories,type VendorOffer,type VendorProfile} from '../../../lib/vendor-directory';
 import LegalGate from '../../components/LegalGate';
 import SmartHomeLogo from '../../components/SmartHomeLogo';
 
+const previewProfile:VendorProfile={
+ id:'preview',business_name:'Studio Aurora',category:'Foto / Video',city:'Craiova',
+ description:'Fotografie și film pentru nunți și botezuri.',contact_email:'contact@example.com',
+ contact_phone:'',website:'',published:false,
+ offers:[{title:'Fotografie de eveniment',details:'Pregătiri, ceremonie și petrecere.',price:'De la 1.500 lei'}],
+};
 const emptyOffer:VendorOffer={title:'',details:'',price:''};
 export default function VendorPortal(){
+ const [preview,setPreview]=useState(false);
  const [profile,setProfile]=useState<VendorProfile|null>(null);
  const [busy,setBusy]=useState(false);
  const [feedback,setFeedback]=useState('');
@@ -19,6 +27,14 @@ export default function VendorPortal(){
     const {data:{user}}=await supabase.auth.getUser();
     if(!active)return;
     if(!user){location.replace('/login');return;}
+    const previewMode=new URLSearchParams(location.search).get('preview')==='admin';
+    if(previewMode){
+     const {data:admin,error}=await supabase.rpc('wedly_platform_admin');
+     if(error)throw error;
+     if(!active)return;
+     if(admin!==true){setError('Previzualizarea este disponibilă administratorului WEDLY.');return;}
+     setPreview(true);setProfile(previewProfile);return;
+    }
     const {data:allowed,error:accessError}=await supabase.rpc('wedly_vendor_portal_status');
     if(accessError)throw accessError;
     if(!active)return;
@@ -40,6 +56,7 @@ export default function VendorPortal(){
  async function save(event:React.FormEvent){
   event.preventDefault();
   if(!supabase||!profile||busy)return;
+  if(preview){setFeedback('Datele de exemplu rămân în această fereastră.');return;}
   setBusy(true);setFeedback('');
   try{
    const {offers,...fields}=profile;
@@ -56,7 +73,8 @@ export default function VendorPortal(){
  }
  if(!profile)return <main className="shell narrow"><section className="panel">{error?<><p role="alert">{error}</p><button className="button" onClick={()=>location.reload()}>Reîncearcă</button></>:<p role="status">Se încarcă panoul furnizorului…</p>}</section></main>;
  return <LegalGate><main className="shell">
-  <header className="top"><SmartHomeLogo/><button type="button" className="button secondary" onClick={()=>void signOut()}>Deconectare</button></header>
+  <header className="top"><SmartHomeLogo/>{preview?<Link className="button secondary" href="/admin">Înapoi la Administrare</Link>:<button type="button" className="button secondary" onClick={()=>void signOut()}>Deconectare</button>}</header>
+  {preview&&<p className="panel"><strong>Previzualizare administrator.</strong> Poți testa panoul cu date de exemplu.</p>}
   <form onSubmit={save}>
    <fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}>
     <section className="panel">
@@ -84,7 +102,7 @@ export default function VendorPortal(){
      </fieldset>)}
      <button type="button" className="button secondary" disabled={profile.offers.length>=10} onClick={()=>field('offers',[...profile.offers,{...emptyOffer}])}>Adaugă ofertă</button>
     </section>
-    <div className="actions"><button type="submit" className="button">{busy?'Se salvează…':'Salvează profilul și ofertele'}</button></div>
+    <div className="actions"><button type="submit" className="button">{preview?'Testează salvarea':busy?'Se salvează…':'Salvează profilul și ofertele'}</button></div>
    </fieldset>
    {feedback&&<p role="status">{feedback}</p>}
   </form>

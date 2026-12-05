@@ -1,5 +1,6 @@
 'use client';
 import SignupConsents,{initialSignupChoices,requiredSignupChoices,signupConsentMetadata} from '../components/SignupConsents';
+import {vendorSignupKey} from '../../lib/vendor-signup-intent';
 import {PublicThemeControl} from '../components/ThemeSettings';
 import SmartHomeLogo from '../components/SmartHomeLogo';
 import {useEffect,useState} from 'react';
@@ -25,7 +26,10 @@ export default function Login(){
   if(!supabase||busy)return;
   if(mode==='signup'&&catalog.available&&!plan){setMessage('Alege un pachet pentru eveniment.');return;}
   if(mode==='signup'&&!requiredSignupChoices(choices)){setMessage('Confirmă vârsta și acceptă documentele înainte de a continua.');return;}
-  if(mode==='signup')try{sessionStorage.setItem('wedly-signup-promotions',String(choices.promotions));}catch{}
+  try{
+   sessionStorage.removeItem(vendorSignupKey);
+   if(mode==='signup')sessionStorage.setItem('wedly-signup-promotions',String(choices.promotions));
+  }catch{}
   setBusy(true);setMessage('');
   try{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/auth/google',scopes:'openid email profile'}});if(error)throw error}
   catch{setMessage('Autentificarea Google nu este disponibilă momentan. Încearcă din nou sau folosește emailul.');setBusy(false)}
