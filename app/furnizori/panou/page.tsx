@@ -1,8 +1,12 @@
 'use client';
 import Link from 'next/link';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {supabase} from '../../../lib/supabase';
-import {vendorCategories,type VendorOffer,type VendorProfile} from '../../../lib/vendor-directory';
+import {BriefcaseBusiness,ImagePlus,Store} from 'lucide-react';
+import GooglePlacePanel from './GooglePlacePanel';
+import styles from './vendor-portal.module.css';
+import {vendorMediaBucket,vendorMediaUrls} from '../../../lib/vendor-media';
+import {offerTypes,vendorCategories,type VendorOffer,type VendorProfile,type VendorTestimonial} from '../../../lib/vendor-directory';
 import LegalGate from '../../components/LegalGate';
 import SmartHomeLogo from '../../components/SmartHomeLogo';
 
@@ -12,8 +16,12 @@ const previewProfile:VendorProfile={
  contact_phone:'',website:'',published:false,
  offers:[{title:'Fotografie de eveniment',details:'Pregătiri, ceremonie și petrecere.',price:'De la 1.500 lei'}],
 };
-const emptyOffer:VendorOffer={title:'',details:'',price:''};
+const emptyOffer:VendorOffer={title:'',details:'',price:'',kind:'package',code:''};
 export default function VendorPortal(){
+ const [tab,setTab]=useState<'profile'|'offers'>('profile');
+ const [urls,setUrls]=useState<Record<string,string>>({});
+ const previewUrls=useRef<string[]>([]);
+ const [uploading,setUploading]=useState(false);
  const [preview,setPreview]=useState(false);
  const [profile,setProfile]=useState<VendorProfile|null>(null);
  const [busy,setBusy]=useState(false);
@@ -47,6 +55,45 @@ export default function VendorPortal(){
   void load();
   return()=>{active=false;};
  },[]);
+ const mediaKey=[profile?.logo,...(profile?.photos||[])].filter(Boolean).join('|');
+ useEffect(()=>{
+  if(!mediaKey||preview)return;
+  let active=true;
+  void vendorMediaUrls(mediaKey.split('|')).then(data=>{if(active)setUrls(data);}).catch(()=>{});
+  return()=>{active=false;};
+ },[mediaKey,preview]);
+ useEffect(()=>()=>{previewUrls.current.forEach(url=>URL.revokeObjectURL(url));},[]);
+
+ async function upload(files:FileList|null,kind:'logo'|'photos'){
+  if(!profile||!files||uploading)return;
+  const items=Array.from(files).slice(0,kind==='logo'?1:Math.max(0,8-(profile.photos?.length??0)));
+  const extensions:Record<string,string>={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  if(!items.length)return;
+  if(items.some(file=>!extensions[file.type]||file.size<1||file.size>5*1024*1024)){
+   setFeedback('Alege imagini JPG, PNG sau WebP de maximum 5 MB.');return;
+  }
+  setUploading(true);setFeedback('');
+  try{
+   for(const file of items){
+    let path=profile.id+'/'+crypto.randomUUID()+'.'+extensions[file.type];
+    if(preview){
+     path=URL.createObjectURL(file);previewUrls.current.push(path);
+     setUrls(old=>({...old,[path]:path}));
+    }else{
+     if(!supabase)throw Error();
+     const {error}=await supabase.storage.from(vendorMediaBucket).upload(path,file,{contentType:file.type});
+     if(error)throw error;
+    }
+    setProfile(current=>current?kind==='logo'?{...current,logo:path}:{...current,photos:[...(current.photos||[]),path]}:current);
+   }
+   setFeedback('Imaginile sunt pregătite. Salvează profilul pentru a aplica modificările.');
+  }catch{setFeedback('Încărcarea nu a reușit. Verifică imaginile și încearcă din nou.');}
+  finally{setUploading(false);}
+ }
+
+ function editTestimonial(index:number,key:keyof VendorTestimonial,value:string){
+  setProfile(current=>current?{...current,testimonials:(current.testimonials||[]).map((review,i)=>i===index?{...review,[key]:value}:review)}:current);
+ }
  function field<K extends keyof VendorProfile>(key:K,value:VendorProfile[K]){
   setProfile(current=>current?{...current,[key]:value}:current);
  }
@@ -55,8 +102,10 @@ export default function VendorPortal(){
  }
  async function save(event:React.FormEvent){
   event.preventDefault();
-  if(!supabase||!profile||busy)return;
+  if(!supabase||!profile||busy||uploading)return;
   if(preview){setFeedback('Datele de exemplu rămân în această fereastră.');return;}
+  if(!profile.photos){setFeedback('Salvarea noului profil devine disponibilă după actualizarea directorului.');return;}
+  if(profile.business_name.trim().length<2||profile.city.trim().length<2){setTab('profile');setFeedback('Completează numele afacerii și localitatea, apoi salvează.');return;}
   setBusy(true);setFeedback('');
   try{
    const {offers,...fields}=profile;
@@ -75,34 +124,70 @@ export default function VendorPortal(){
  return <LegalGate><main className="shell">
   <header className="top"><SmartHomeLogo/>{preview?<Link className="button secondary" href="/admin">Înapoi la Administrare</Link>:<button type="button" className="button secondary" onClick={()=>void signOut()}>Deconectare</button>}</header>
   {preview&&<p className="panel"><strong>Previzualizare administrator.</strong> Poți testa panoul cu date de exemplu.</p>}
+  <section className={styles.welcome}>
+   <h1>{profile.business_name.trim()?'Bun venit, '+profile.business_name.trim()+'!':'Bun venit în panoul furnizorului!'}</h1>
+   <p>Prezintă-ți afacerea organizatorilor de nunți și botezuri. Completează profilul, apoi adaugă ofertele pe care vrei să le vadă.</p>
+  </section>
+  <nav className={styles.tabs} aria-label="Panoul furnizorului">
+   <button type="button" className={'button '+(tab==='profile'?'':'secondary')} aria-pressed={tab==='profile'} onClick={()=>setTab('profile')}><Store size={18} aria-hidden="true"/> Profil</button>
+   <button type="button" className={'button '+(tab==='offers'?'':'secondary')} aria-pressed={tab==='offers'} onClick={()=>setTab('offers')}><BriefcaseBusiness size={18} aria-hidden="true"/> Oferte ({profile.offers.length})</button>
+  </nav>
   <form onSubmit={save}>
-   <fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}>
-    <section className="panel">
-     <h1>Panou furnizor</h1>
-     <h2>Profil în director</h2>
-     <div className="two">
-      <label>Nume firmă sau brand<input required maxLength={120} value={profile.business_name} onChange={e=>field('business_name',e.target.value)}/></label>
-      <label>Categorie<select value={profile.category} onChange={e=>field('category',e.target.value)}>{vendorCategories.map(category=><option key={category}>{category}</option>)}</select></label>
-      <label>Localitate / zonă deservită<input required maxLength={100} value={profile.city} onChange={e=>field('city',e.target.value)}/></label>
-      <label>Site<input type="url" maxLength={240} placeholder="https://" value={profile.website} onChange={e=>field('website',e.target.value)}/></label>
-      <label>Email public<input type="email" maxLength={254} value={profile.contact_email} onChange={e=>field('contact_email',e.target.value)}/></label>
-      <label>Telefon public<input type="tel" maxLength={30} value={profile.contact_phone} onChange={e=>field('contact_phone',e.target.value)}/></label>
-     </div>
-     <label>Descriere servicii<textarea rows={4} maxLength={1600} value={profile.description} onChange={e=>field('description',e.target.value)}/></label>
-     <label className="check-row"><input type="checkbox" checked={profile.published} onChange={e=>field('published',e.target.checked)}/> Afișează profilul și ofertele în directorul WEDLY</label>
-    </section>
-    <section className="panel">
-     <h2>Ofertele mele</h2>
-     {profile.offers.map((offer,index)=><fieldset key={index} className="panel">
-      <legend>Oferta {index+1}</legend>
-      <label>Titlu<input required maxLength={100} value={offer.title} onChange={e=>editOffer(index,'title',e.target.value)}/></label>
-      <label>Detalii<textarea rows={3} maxLength={1000} value={offer.details} onChange={e=>editOffer(index,'details',e.target.value)}/></label>
-      <label>Preț sau condiții<input maxLength={80} placeholder="De la 1.500 lei" value={offer.price} onChange={e=>editOffer(index,'price',e.target.value)}/></label>
-      <button type="button" className="button secondary" onClick={()=>field('offers',profile.offers.filter((_,i)=>i!==index))}>Elimină oferta</button>
+   <fieldset disabled={busy||uploading} style={{border:0,padding:0,margin:0,minWidth:0}}>
+    {tab==='profile'?<>
+     <section className={'panel '+styles.section}>
+      <h2>Datele afacerii</h2>
+      <div className="two">
+       <label>Nume firmă sau brand<input required maxLength={120} value={profile.business_name} onChange={event=>field('business_name',event.target.value)}/></label>
+       <label>Categorie<select value={profile.category} onChange={event=>field('category',event.target.value)}>{vendorCategories.map(category=><option key={category}>{category}</option>)}</select></label>
+       <label>Localitate / zonă deservită<input required maxLength={100} value={profile.city} onChange={event=>field('city',event.target.value)}/></label>
+       <label>Site<input type="url" maxLength={240} placeholder="https://" value={profile.website} onChange={event=>field('website',event.target.value)}/></label>
+       <label>Email public<input type="email" maxLength={254} value={profile.contact_email} onChange={event=>field('contact_email',event.target.value)}/></label>
+       <label>Telefon public<input type="tel" maxLength={30} value={profile.contact_phone} onChange={event=>field('contact_phone',event.target.value)}/></label>
+      </div>
+      <label>Descrierea serviciilor<textarea rows={4} maxLength={1600} value={profile.description} onChange={event=>field('description',event.target.value)}/></label>
+      <label className="check-row"><input type="checkbox" checked={profile.published} onChange={event=>field('published',event.target.checked)}/> Afișează profilul și ofertele în Recomandări Wedly</label>
+     </section>
+     <section className={'panel '+styles.section}>
+      <h2><ImagePlus size={20} aria-hidden="true"/> Logo și fotografii</h2>
+      <p>Poți adăuga până la 8 fotografii. Folosește imagini JPG, PNG sau WebP de maximum 5 MB fiecare.</p>
+      <div className={styles.files}>
+       <label>{profile.logo?'Înlocuiește logo-ul':'Încarcă logo-ul'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>{void upload(event.target.files,'logo');event.target.value='';}}/></label>
+       <label>Adaugă fotografii<input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={(profile.photos?.length||0)>=8} onChange={event=>{void upload(event.target.files,'photos');event.target.value='';}}/></label>
+      </div>
+      <div className={styles.media}>
+       {profile.logo&&<figure>{urls[profile.logo]&&<img className={styles.logo} src={urls[profile.logo]} alt="Logo-ul afacerii"/>}<button type="button" className="text-button" onClick={()=>field('logo','')}>Elimină logo-ul</button></figure>}
+       {profile.photos?.map((path,index)=><figure key={path}>{urls[path]&&<img src={urls[path]} alt={'Fotografie de portofoliu '+(index+1)}/>}<button type="button" className="text-button" onClick={()=>field('photos',profile.photos?.filter(item=>item!==path)||[])}>Elimină fotografia {index+1}</button></figure>)}
+      </div>
+     </section>
+     <section className={'panel '+styles.section}>
+      <h2>Recenzii</h2>
+      <p>Adaugă recenzii pe care ai permisiunea clienților să le publici.</p>
+      {profile.testimonials?.map((review,index)=><fieldset className={styles.offer} key={index}><legend>Recenzia {index+1}</legend>
+       <label>Numele autorului<input required maxLength={100} value={review.author} onChange={event=>editTestimonial(index,'author',event.target.value)}/></label>
+       <label>Recenzia<textarea required maxLength={750} rows={3} value={review.text} onChange={event=>editTestimonial(index,'text',event.target.value)}/></label>
+       <button type="button" className="text-button" onClick={()=>field('testimonials',profile.testimonials?.filter((_,i)=>i!==index)||[])}>Elimină recenzia</button>
+      </fieldset>)}
+      <button type="button" className="button secondary" disabled={(profile.testimonials?.length||0)>=8} onClick={()=>field('testimonials',[...(profile.testimonials||[]),{author:'',text:''}])}>Adaugă recenzie</button>
+     </section>
+     <section className={'panel '+styles.section}><GooglePlacePanel placeId={profile.google_place_id||''} onChange={value=>field('google_place_id',value)} preview={preview}/></section>
+    </>:<section className={'panel '+styles.section}>
+     <h2>Ce oferi</h2>
+     <p>Adaugă meniuri, pachete, servicii sau coduri de reducere, în funcție de activitatea ta.</p>
+     {profile.offers.map((offer,index)=><fieldset key={index} className={styles.offer}>
+      <legend>{offer.title||'Ofertă nouă'}</legend>
+      <div className="two">
+       <label>Tip de ofertă<select value={offer.kind||'package'} onChange={event=>editOffer(index,'kind',event.target.value)}>{Object.entries(offerTypes).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+       <label>Titlu<input required maxLength={100} value={offer.title} onChange={event=>editOffer(index,'title',event.target.value)}/></label>
+      </div>
+      <label>Detalii<textarea rows={3} maxLength={1000} value={offer.details} onChange={event=>editOffer(index,'details',event.target.value)}/></label>
+      <label>Preț sau condiții<input maxLength={80} placeholder="De la 1.500 lei" value={offer.price} onChange={event=>editOffer(index,'price',event.target.value)}/></label>
+      {offer.kind==='discount'&&<label>Cod de reducere<input required pattern="[A-Za-z0-9_\\-]{3,30}" maxLength={30} value={offer.code||''} onChange={event=>editOffer(index,'code',event.target.value)}/></label>}
+      <button type="button" className="text-button" onClick={()=>field('offers',profile.offers.filter((_,i)=>i!==index))}>Elimină oferta</button>
      </fieldset>)}
-     <button type="button" className="button secondary" disabled={profile.offers.length>=10} onClick={()=>field('offers',[...profile.offers,{...emptyOffer}])}>Adaugă ofertă</button>
-    </section>
-    <div className="actions"><button type="submit" className="button">{preview?'Testează salvarea':busy?'Se salvează…':'Salvează profilul și ofertele'}</button></div>
+     <button type="button" className="button secondary" disabled={profile.offers.length>=10} onClick={()=>field('offers',[...profile.offers,{...emptyOffer,kind:profile.category==='Restaurant / locație'||profile.category==='Catering / tort'?'menu':'package'}])}>Adaugă ofertă</button>
+    </section>}
+    <div className={styles.save}><button type="submit" className="button">{preview?'Testează salvarea':busy?'Se salvează…':tab==='profile'?'Salvează profilul':'Salvează ofertele'}</button>{uploading&&<span role="status">Se încarcă imaginile…</span>}</div>
    </fieldset>
    {feedback&&<p role="status">{feedback}</p>}
   </form>

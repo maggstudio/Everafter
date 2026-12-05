@@ -1,0 +1,12 @@
+.welcome{margin:18px 0;padding:clamp(20px,4vw,36px);background:linear-gradient(130deg,#4c2746,#743f67);color:#fff7fa;border-radius:22px}
+.welcome h1,.welcome p{color:inherit;margin:0 0 10px}.welcome h1{font-size:clamp(1.7rem,5vw,2.7rem)}.welcome p:last-child{margin:0}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}.tabs button{min-height:48px;display:flex;justify-content:center;align-items:center;gap:8px}
+.section{margin:0 0 16px}.section h2{margin-top:0}.section h3{margin-top:0}
+.media{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;margin:12px 0}
+.media figure{margin:0;min-width:0}.media img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid var(--line,#c9bac8)}
+.media .logo{width:128px;max-width:100%;aspect-ratio:1;object-fit:contain}
+.review{padding:10px 0;margin:0 0 10px;border-bottom:1px solid var(--line,#c9bac8)}
+.files{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.files label{flex:1 1 200px;min-width:0}
+.offer{margin:12px 0;padding:14px;border:1px solid var(--line,#c9bac8);border-radius:14px;min-width:0}
+.offer legend{padding:0 6px;font-weight:650}
+.save{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 24px}
