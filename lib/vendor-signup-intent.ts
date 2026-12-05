@@ -10,3 +10,8 @@ export function readVendorSignupIntent(value:string|null,now=Date.now()){
  }catch{}
  return null;
 }
+
+export function normalizeVendorInviteCode(value:string){
+ const code=value.toUpperCase().replace(/[-\s]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+ return /^[0-9A-HJKMNP-TV-Z]{12}$/.test(code)?code:null;
+}
